@@ -1,0 +1,28 @@
+# local working notes
+AGENTS.md
+CLAUDE.md
+.claude/
+
+# dependencies and builds
+node_modules/
+.pnpm-store/
+dist/
+build/
+.next/
+out/
+.expo/
+.turbo/
+coverage/
+*.tsbuildinfo
+
+# env and secrets
+.env
+.env.*
+!.env.example
+
+# platform
+ios/
+android/
+.DS_Store
+Thumbs.db
+*.log
