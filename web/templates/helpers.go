@@ -84,3 +84,11 @@ func themeColor(dark bool) string {
 	}
 	return "#2F3A1C"
 }
+
+func barWidth(n, max int) templ.SafeCSS {
+	pct := 0
+	if max > 0 {
+		pct = 100 * n / max
+	}
+	return templ.SafeCSS("width:" + itoa(pct) + "%")
+}
