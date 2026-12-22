@@ -1,0 +1,63 @@
+package templates
+
+type ScanRow struct {
+	Name, Room, When, Label, Tone, Note string
+}
+
+type Gate struct {
+	Phone    Phone
+	GateName string
+	Recent   []ScanRow
+}
+
+templ GatePage(d Gate) {
+	@PhoneApp(d.Phone) {
+		<p class="g-line" id="g-line" aria-live="polite">{ d.GateName } · kunci tanda tangan belum dimuat</p>
+		<section class="g-scan">
+			<div class="g-view" id="g-view">
+				<video id="g-video" playsinline muted></video>
+				<div class="g-frame" aria-hidden="true"></div>
+				<div class="g-idle" id="g-idle">
+					@Icon("scan-line")
+					<p>Arahkan kamera ke surat izin QR di ponsel wali atau santri.</p>
+				</div>
+			</div>
+			<button class="btn gold block lg" id="g-camera" type="button">
+				@Icon("camera")
+				Mulai kamera
+			</button>
+		</section>
+		<section class="g-result" id="g-result" hidden aria-live="assertive">
+			<span class="eyebrow" id="g-result-kind"></span>
+			<h1 id="g-result-title"></h1>
+			<p id="g-result-body"></p>
+		</section>
+		<section class="m-section">
+			<div class="g-head">
+				<h2>Tanpa kamera</h2>
+				<label class="g-toggle"><input type="checkbox" id="g-offline"/> Simulasikan tanpa sinyal</label>
+			</div>
+			<p class="muted" style="margin:0 0 8px;font-size:13.5px">Untuk demo di laptop: pilih surat izin yang aktif hari ini. Verifikasinya sama dengan hasil kamera.</p>
+			<ul class="m-list" id="g-passes"><li class="g-empty">Memuat surat izin…</li></ul>
+		</section>
+		<section class="m-section">
+			<h2>Pindaian terakhir</h2>
+			<ul class="m-list" id="g-recent">
+				for _, r := range d.Recent {
+					<li class="m-kabar">
+						<span>
+							<b>{ r.Name }</b>
+							<small>{ r.Room }
+								if r.Note != "" {
+									· { r.Note }
+								}
+							</small>
+						</span>
+						<span class="g-recent-end"><b class={ "t-" + r.Tone }>{ r.Label }</b><time>{ r.When }</time></span>
+					</li>
+				}
+			</ul>
+		</section>
+		<script type="module" src={ asset("js/gate.js") }></script>
+	}
+}

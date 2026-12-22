@@ -11,7 +11,6 @@ import (
 
 	"github.com/altovesper/santrilink/internal/duty"
 	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const archivePublishedOverlapping = `-- name: ArchivePublishedOverlapping :exec
@@ -45,8 +44,8 @@ type AssignmentRow struct {
 	Status      AssignmentStatus
 	ReasonCode  string
 	ReasonFacts duty.Facts
-	CreatedAt   pgtype.Timestamptz
-	UpdatedAt   pgtype.Timestamptz
+	CreatedAt   time.Time
+	UpdatedAt   time.Time
 	SantriName  string
 	RoomName    string
 }
@@ -70,6 +69,74 @@ func (q *Queries) Assignment(ctx context.Context, id uuid.UUID) (AssignmentRow, 
 		&i.RoomName,
 	)
 	return i, err
+}
+
+const assignmentChanges = `-- name: AssignmentChanges :many
+select c.id, c.pesantren_id, c.assignment_id, c.kind, c.from_santri_id, c.to_santri_id, c.changed_by, c.reason, c.at, coalesce(u.name, '') as changed_by_name,
+       coalesce(f.name, '') as from_name, coalesce(t.name, '') as to_name
+from duty_changes c left join users u on u.id = c.changed_by
+left join santri f on f.id = c.from_santri_id left join santri t on t.id = c.to_santri_id
+where c.assignment_id = $1 order by c.at desc
+`
+
+type AssignmentChangesRow struct {
+	ID            uuid.UUID
+	PesantrenID   uuid.UUID
+	AssignmentID  uuid.UUID
+	Kind          DutyChangeKind
+	FromSantriID  *uuid.UUID
+	ToSantriID    *uuid.UUID
+	ChangedBy     *uuid.UUID
+	Reason        string
+	At            time.Time
+	ChangedByName string
+	FromName      string
+	ToName        string
+}
+
+func (q *Queries) AssignmentChanges(ctx context.Context, assignmentID uuid.UUID) ([]AssignmentChangesRow, error) {
+	rows, err := q.db.Query(ctx, assignmentChanges, assignmentID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []AssignmentChangesRow
+	for rows.Next() {
+		var i AssignmentChangesRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.PesantrenID,
+			&i.AssignmentID,
+			&i.Kind,
+			&i.FromSantriID,
+			&i.ToSantriID,
+			&i.ChangedBy,
+			&i.Reason,
+			&i.At,
+			&i.ChangedByName,
+			&i.FromName,
+			&i.ToName,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const countRosterChanges = `-- name: CountRosterChanges :one
+select count(*) from duty_changes c join duty_assignments a on a.id = c.assignment_id
+where a.roster_id = $1
+`
+
+func (q *Queries) CountRosterChanges(ctx context.Context, rosterID uuid.UUID) (int64, error) {
+	row := q.db.QueryRow(ctx, countRosterChanges, rosterID)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
 }
 
 const createRoster = `-- name: CreateRoster :one
@@ -266,8 +333,8 @@ type LeaveAbsencesParams struct {
 
 type LeaveAbsencesRow struct {
 	SantriID    uuid.UUID
-	DepartAt    pgtype.Timestamptz
-	ReturnDueAt pgtype.Timestamptz
+	DepartAt    time.Time
+	ReturnDueAt time.Time
 }
 
 // Leaves that keep a santri away on some night in the period.
@@ -281,6 +348,42 @@ func (q *Queries) LeaveAbsences(ctx context.Context, arg LeaveAbsencesParams) ([
 	for rows.Next() {
 		var i LeaveAbsencesRow
 		if err := rows.Scan(&i.SantriID, &i.DepartAt, &i.ReturnDueAt); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listRosters = `-- name: ListRosters :many
+select id, pesantren_id, period_start, period_end, status, engine_version, generated_by, published_at, created_at, updated_at from duty_rosters where status in ('draft', 'published') and period_end >= $1::date
+order by period_start
+`
+
+func (q *Queries) ListRosters(ctx context.Context, day time.Time) ([]DutyRoster, error) {
+	rows, err := q.db.Query(ctx, listRosters, day)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []DutyRoster
+	for rows.Next() {
+		var i DutyRoster
+		if err := rows.Scan(
+			&i.ID,
+			&i.PesantrenID,
+			&i.PeriodStart,
+			&i.PeriodEnd,
+			&i.Status,
+			&i.EngineVersion,
+			&i.GeneratedBy,
+			&i.PublishedAt,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+		); err != nil {
 			return nil, err
 		}
 		items = append(items, i)
@@ -365,8 +468,8 @@ type RosterAssignmentsRow struct {
 	Status      AssignmentStatus
 	ReasonCode  string
 	ReasonFacts duty.Facts
-	CreatedAt   pgtype.Timestamptz
-	UpdatedAt   pgtype.Timestamptz
+	CreatedAt   time.Time
+	UpdatedAt   time.Time
 	SantriName  string
 	RoomName    string
 }
@@ -421,7 +524,7 @@ type RosterChangesRow struct {
 	ToSantriID    *uuid.UUID
 	ChangedBy     *uuid.UUID
 	Reason        string
-	At            pgtype.Timestamptz
+	At            time.Time
 	ChangedByName string
 	DutyDate      time.Time
 	RoomName      string

@@ -1,0 +1,283 @@
+package templates
+
+// Phone is the frame of the two phone apps: wali and gate. It stays phone
+// wide on a desktop so the demo reads like the real thing.
+type Phone struct {
+	Title    string
+	Kind     string // wali or gerbang
+	Active   string
+	UserName string
+	Dark     bool
+}
+
+templ PhoneApp(p Phone) {
+	<!DOCTYPE html>
+	<html lang="id">
+		<head>
+			@Head(p.Title + " · SantriLink")
+			<meta name="theme-color" content={ themeColor(p.Dark) }/>
+			<link rel="manifest" href={ "/" + p.Kind + "/manifest.webmanifest" }/>
+			<link rel="stylesheet" href={ asset("css/mobile.css") }/>
+			<link rel="apple-touch-icon" href="/static/icon-192.png"/>
+			<script src={ asset("vendor/htmx.min.js") } defer></script>
+			<script src={ asset("js/app.js") } defer></script>
+		</head>
+		<body class={ "m", templ.KV("m-dark", p.Dark) }>
+			<div class="m-app">
+				<header class="m-top">
+					<img class="brand-mark" src="/static/brand-mark.svg" alt=""/>
+					<div>
+						<b>{ p.Title }</b>
+						<small>{ p.UserName }</small>
+					</div>
+					<a class="m-switch" href="/masuk" title="Ganti peran demo">
+						@Icon("users")
+						<span class="sr">Ganti peran demo</span>
+					</a>
+				</header>
+				<main class="m-main" id="main">
+					{ children... }
+				</main>
+				if p.Kind == "wali" {
+					<nav class="m-tabs" aria-label="Menu wali">
+						@tab(p, "beranda", "/wali", "house", "Beranda")
+						@tab(p, "ajukan", "/wali/izin/baru", "plus", "Ajukan izin")
+						@tab(p, "kabar", "/wali/kabar", "bell", "Kabar")
+					</nav>
+				}
+			</div>
+			<script>
+				if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+			</script>
+		</body>
+	</html>
+}
+
+templ tab(p Phone, key, href, icon, label string) {
+	<a
+		href={ templ.SafeURL(href) }
+		if p.Active == key {
+			aria-current="page"
+		}
+	>
+		@Icon(icon)
+		<span>{ label }</span>
+	</a>
+}
+
+type ChildCard struct {
+	Name, Room, Class, State, Tone string
+}
+
+type ActiveLeave struct {
+	ID, Type, Status, Tone, Next, Range string
+	QR, PassValid                       string
+}
+
+type WaliLeaveRow struct {
+	ID, Type, Range, Status, Tone string
+}
+
+type Kabar struct {
+	Title, Body, When string
+	Unread            bool
+}
+
+type WaliHome struct {
+	Phone    Phone
+	Greeting string
+	Children []ChildCard
+	Active   *ActiveLeave
+	Leaves   []WaliLeaveRow
+	Kabar    []Kabar
+	Flash    string
+}
+
+templ WaliHomePage(d WaliHome) {
+	@PhoneApp(d.Phone) {
+		if d.Flash != "" {
+			<div class="toast" role="status" data-autohide>
+				@IconC("circle-check", "i-sm")
+				{ d.Flash }
+			</div>
+		}
+		<p class="m-hello">{ d.Greeting }</p>
+		for _, c := range d.Children {
+			<section class="m-card">
+				<span class="eyebrow">Putra Anda</span>
+				<h1>{ c.Name }</h1>
+				<p class="muted">{ c.Room } · { c.Class }</p>
+				<p class={ "m-state t-" + c.Tone }><b>{ c.State }</b></p>
+			</section>
+		}
+		if d.Active != nil {
+			<section class="m-card">
+				<div class="m-card-head">
+					<span class="eyebrow">Izin { d.Active.Type }</span>
+					<b class={ "t-" + d.Active.Tone }>{ d.Active.Status }</b>
+				</div>
+				<p style="margin:6px 0 0">{ d.Active.Range }</p>
+				<p class="muted" style="margin:4px 0 0">{ d.Active.Next }</p>
+				if d.Active.QR != "" {
+					<div class="ticket m-ticket">
+						<div class="ticket-top">
+							<span class="eyebrow">Surat izin</span>
+							<small class="muted" style="display:block">{ d.Active.PassValid }</small>
+						</div>
+						<div class="ticket-cut"></div>
+						<div class="ticket-qr">
+							@templ.Raw(d.Active.QR)
+							<span class="mono">Tunjukkan di gerbang. Tetap bisa dibuka tanpa sinyal.</span>
+						</div>
+					</div>
+				}
+				<a class="btn ghost block" href={ templ.SafeURL("/wali/izin/" + d.Active.ID) }>Lihat garis waktu</a>
+			</section>
+		} else {
+			<a class="btn block m-cta" href="/wali/izin/baru">
+				@Icon("plus")
+				Ajukan izin
+			</a>
+		}
+		<section class="m-section">
+			<h2>Riwayat izin</h2>
+			if len(d.Leaves) == 0 {
+				<p class="muted">Belum ada izin.</p>
+			}
+			<ul class="m-list">
+				for _, l := range d.Leaves {
+					<li>
+						<a href={ templ.SafeURL("/wali/izin/" + l.ID) }>
+							<span><b>{ l.Type }</b><small>{ l.Range }</small></span>
+							<b class={ "t-" + l.Tone }>{ l.Status }</b>
+						</a>
+					</li>
+				}
+			</ul>
+		</section>
+		<section class="m-section">
+			<h2>Kabar terbaru</h2>
+			<ul class="m-list">
+				for _, k := range d.Kabar {
+					<li class="m-kabar"><span><b>{ k.Title }</b><small>{ k.Body }</small></span><time>{ k.When }</time></li>
+				}
+			</ul>
+			<a class="m-more" href="/wali/kabar">Semua kabar</a>
+		</section>
+	}
+}
+
+type TypeOption struct {
+	ID, Name, Rule string
+	Checked        bool
+}
+
+type WaliForm struct {
+	Phone                                    Phone
+	Child, ChildID                           string
+	Types                                    []TypeOption
+	DepartDate, DepartTime, DueDate, DueTime string
+	Destination, Pickup, Reason              string
+	Errors                                   map[string]string
+	MinDate                                  string
+}
+
+templ field(errs map[string]string, key string) {
+	if msg, ok := errs[key]; ok {
+		<p class="field-error" id={ key + "-err" }>{ msg }</p>
+	}
+}
+
+templ WaliNewPage(d WaliForm) {
+	@PhoneApp(d.Phone) {
+		<h1 class="m-title">Ajukan izin untuk { d.Child }</h1>
+		<p class="muted" style="margin:0 0 16px">Pengurus akan memutuskan, lalu surat izin QR muncul di beranda Anda.</p>
+		<form class="m-form" method="post" action="/wali/izin" novalidate>
+			<input type="hidden" name="santri" value={ d.ChildID }/>
+			<fieldset>
+				<legend>Jenis izin</legend>
+				for _, t := range d.Types {
+					<label class="m-choice">
+						<input type="radio" name="type" value={ t.ID } checked?={ t.Checked } required/>
+						<span><b>{ t.Name }</b><small>{ t.Rule }</small></span>
+					</label>
+				}
+				@field(d.Errors, "type")
+			</fieldset>
+			<fieldset>
+				<legend>Keluar</legend>
+				<div class="two">
+					<div class="field"><label for="depart-date">Tanggal</label><input class="input" type="date" id="depart-date" name="depart_date" value={ d.DepartDate } min={ d.MinDate } required/></div>
+					<div class="field"><label for="depart-time">Jam</label><input class="input" type="time" id="depart-time" name="depart_time" value={ d.DepartTime } required/></div>
+				</div>
+				@field(d.Errors, "depart")
+			</fieldset>
+			<fieldset>
+				<legend>Kembali paling lambat</legend>
+				<div class="two">
+					<div class="field"><label for="due-date">Tanggal</label><input class="input" type="date" id="due-date" name="due_date" value={ d.DueDate } min={ d.MinDate } required/></div>
+					<div class="field"><label for="due-time">Jam</label><input class="input" type="time" id="due-time" name="due_time" value={ d.DueTime } required/></div>
+				</div>
+				@field(d.Errors, "due")
+			</fieldset>
+			<div class="field">
+				<label for="destination">Tujuan</label>
+				<input class="input" id="destination" name="destination" value={ d.Destination } placeholder="Misalnya: Rumah, Tasikmalaya" maxlength="120" required/>
+				@field(d.Errors, "destination")
+			</div>
+			<div class="field">
+				<label for="pickup">Penjemput</label>
+				<input class="input" id="pickup" name="pickup" value={ d.Pickup } maxlength="80" required/>
+				@field(d.Errors, "pickup")
+			</div>
+			<div class="field">
+				<label for="reason">Alasan</label>
+				<textarea class="input" id="reason" name="reason" rows="3" maxlength="300" required>{ d.Reason }</textarea>
+				@field(d.Errors, "reason")
+			</div>
+			<button class="btn block" type="submit">
+				@Icon("send")
+				Kirim pengajuan
+			</button>
+		</form>
+	}
+}
+
+type WaliLeave struct {
+	Phone Phone
+	View  LeaveView
+}
+
+templ WaliLeavePage(d WaliLeave) {
+	@PhoneApp(d.Phone) {
+		<a class="m-back" href="/wali">
+			@Icon("chevron-left")
+			Beranda
+		</a>
+		<div class="m-detail">
+			@LeaveDetail(d.View)
+		</div>
+	}
+}
+
+type WaliInbox struct {
+	Phone Phone
+	Kabar []Kabar
+	Page  Page
+}
+
+templ WaliInboxPage(d WaliInbox) {
+	@PhoneApp(d.Phone) {
+		<h1 class="m-title">Kabar</h1>
+		<p class="muted" style="margin:0 0 14px">Di demo ini kabar hanya tampil di aplikasi. Versi penuh mengirimnya juga lewat WhatsApp.</p>
+		if len(d.Kabar) == 0 {
+			<p class="muted">Belum ada kabar.</p>
+		}
+		<ul class="m-list">
+			for _, k := range d.Kabar {
+				<li class={ "m-kabar", templ.KV("unread", k.Unread) }><span><b>{ k.Title }</b><small>{ k.Body }</small></span><time>{ k.When }</time></li>
+			}
+		</ul>
+		@Pager(d.Page)
+	}
+}

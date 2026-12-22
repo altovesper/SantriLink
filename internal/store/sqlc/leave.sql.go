@@ -7,10 +7,59 @@ package sqlc
 
 import (
 	"context"
+	"time"
 
 	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5/pgtype"
 )
+
+const activePasses = `-- name: ActivePasses :many
+select p.id, p.token, lr.status, lr.return_due_at, s.name as santri_name, s.nis, r.name as room_name
+from leave_passes p join leave_requests lr on lr.id = p.leave_request_id
+join santri s on s.id = lr.santri_id
+join room_assignments ra on ra.santri_id = s.id and ra.to_date is null
+join rooms r on r.id = ra.room_id
+where p.revoked_at is null and lr.status in ('approved', 'out')
+order by lr.return_due_at
+`
+
+type ActivePassesRow struct {
+	ID          uuid.UUID
+	Token       string
+	Status      LeaveStatus
+	ReturnDueAt time.Time
+	SantriName  string
+	Nis         string
+	RoomName    string
+}
+
+// What the gate phone needs to work without signal.
+func (q *Queries) ActivePasses(ctx context.Context) ([]ActivePassesRow, error) {
+	rows, err := q.db.Query(ctx, activePasses)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ActivePassesRow
+	for rows.Next() {
+		var i ActivePassesRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.Token,
+			&i.Status,
+			&i.ReturnDueAt,
+			&i.SantriName,
+			&i.Nis,
+			&i.RoomName,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
 
 const childLeaves = `-- name: ChildLeaves :many
 select lr.id, lr.pesantren_id, lr.santri_id, lr.leave_type_id, lr.submitted_by, lr.depart_at, lr.return_due_at, lr.destination, lr.reason, lr.pickup_person, lr.status, lr.approvals, lr.created_at, lr.updated_at, t.name as type_name, t.approval_levels
@@ -30,15 +79,15 @@ type ChildLeavesRow struct {
 	SantriID       uuid.UUID
 	LeaveTypeID    uuid.UUID
 	SubmittedBy    uuid.UUID
-	DepartAt       pgtype.Timestamptz
-	ReturnDueAt    pgtype.Timestamptz
+	DepartAt       time.Time
+	ReturnDueAt    time.Time
 	Destination    string
 	Reason         string
 	PickupPerson   string
 	Status         LeaveStatus
 	Approvals      int32
-	CreatedAt      pgtype.Timestamptz
-	UpdatedAt      pgtype.Timestamptz
+	CreatedAt      time.Time
+	UpdatedAt      time.Time
 	TypeName       string
 	ApprovalLevels int32
 }
@@ -82,11 +131,22 @@ func (q *Queries) ChildLeaves(ctx context.Context, arg ChildLeavesParams) ([]Chi
 
 const countLeaves = `-- name: CountLeaves :one
 select count(*) from leave_requests lr
-where (cardinality($1::leave_status[]) = 0 or lr.status = any($1::leave_status[]))
+where (coalesce(cardinality($1::text[]), 0) = 0 or lr.status::text = any($1::text[]))
 `
 
-func (q *Queries) CountLeaves(ctx context.Context, statuses []LeaveStatus) (int64, error) {
+func (q *Queries) CountLeaves(ctx context.Context, statuses []string) (int64, error) {
 	row := q.db.QueryRow(ctx, countLeaves, statuses)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
+const countNotifications = `-- name: CountNotifications :one
+select count(*) from notifications where recipient_id = $1
+`
+
+func (q *Queries) CountNotifications(ctx context.Context, recipientID uuid.UUID) (int64, error) {
+	row := q.db.QueryRow(ctx, countNotifications, recipientID)
 	var count int64
 	err := row.Scan(&count)
 	return count, err
@@ -131,7 +191,7 @@ type InsertApprovalParams struct {
 	Level          int32
 	Decision       ApprovalDecision
 	Note           string
-	At             pgtype.Timestamptz
+	At             time.Time
 }
 
 func (q *Queries) InsertApproval(ctx context.Context, arg InsertApprovalParams) error {
@@ -142,6 +202,21 @@ func (q *Queries) InsertApproval(ctx context.Context, arg InsertApprovalParams) 
 		arg.Note,
 		arg.At,
 	)
+	return err
+}
+
+const insertAutoApproval = `-- name: InsertAutoApproval :exec
+insert into leave_approvals (pesantren_id, leave_request_id, approver_id, level, decision, note, at)
+values (app_pesantren(), $1, null, 1, 'auto_approved', 'Aturan otomatis', $2)
+`
+
+type InsertAutoApprovalParams struct {
+	LeaveRequestID uuid.UUID
+	At             time.Time
+}
+
+func (q *Queries) InsertAutoApproval(ctx context.Context, arg InsertAutoApprovalParams) error {
+	_, err := q.db.Exec(ctx, insertAutoApproval, arg.LeaveRequestID, arg.At)
 	return err
 }
 
@@ -156,13 +231,13 @@ returning id, pesantren_id, santri_id, leave_type_id, submitted_by, depart_at, r
 type InsertLeaveParams struct {
 	SantriID     uuid.UUID
 	LeaveTypeID  uuid.UUID
-	DepartAt     pgtype.Timestamptz
-	ReturnDueAt  pgtype.Timestamptz
+	DepartAt     time.Time
+	ReturnDueAt  time.Time
 	Destination  string
 	Reason       string
 	PickupPerson string
 	Status       LeaveStatus
-	CreatedAt    pgtype.Timestamptz
+	CreatedAt    time.Time
 }
 
 func (q *Queries) InsertLeave(ctx context.Context, arg InsertLeaveParams) (LeaveRequest, error) {
@@ -207,7 +282,7 @@ type InsertLeaveEventParams struct {
 	FromStatus     *LeaveStatus
 	ToStatus       LeaveStatus
 	Note           string
-	At             pgtype.Timestamptz
+	At             time.Time
 }
 
 func (q *Queries) InsertLeaveEvent(ctx context.Context, arg InsertLeaveEventParams) error {
@@ -231,7 +306,7 @@ type InsertNotificationParams struct {
 	Template    string
 	Payload     []byte
 	Channel     NotificationChannel
-	SentAt      pgtype.Timestamptz
+	SentAt      time.Time
 }
 
 func (q *Queries) InsertNotification(ctx context.Context, arg InsertNotificationParams) error {
@@ -245,21 +320,24 @@ func (q *Queries) InsertNotification(ctx context.Context, arg InsertNotification
 	return err
 }
 
-const insertPass = `-- name: InsertPass :one
-insert into leave_passes (pesantren_id, leave_request_id, token, valid_from, valid_until)
-values (app_pesantren(), $1, $2, $3, $4)
+const insertPassWithID = `-- name: InsertPassWithID :one
+insert into leave_passes (id, pesantren_id, leave_request_id, token, valid_from, valid_until)
+values ($1, app_pesantren(), $2, $3, $4, $5)
 returning id, pesantren_id, leave_request_id, token, valid_from, valid_until, revoked_at, created_at
 `
 
-type InsertPassParams struct {
+type InsertPassWithIDParams struct {
+	ID             uuid.UUID
 	LeaveRequestID uuid.UUID
 	Token          string
-	ValidFrom      pgtype.Timestamptz
-	ValidUntil     pgtype.Timestamptz
+	ValidFrom      time.Time
+	ValidUntil     time.Time
 }
 
-func (q *Queries) InsertPass(ctx context.Context, arg InsertPassParams) (LeavePass, error) {
-	row := q.db.QueryRow(ctx, insertPass,
+// The id is made before signing, because the token carries it.
+func (q *Queries) InsertPassWithID(ctx context.Context, arg InsertPassWithIDParams) (LeavePass, error) {
+	row := q.db.QueryRow(ctx, insertPassWithID,
+		arg.ID,
 		arg.LeaveRequestID,
 		arg.Token,
 		arg.ValidFrom,
@@ -290,7 +368,7 @@ type InsertScanParams struct {
 	LeavePassID     uuid.UUID
 	GateID          uuid.UUID
 	Direction       ScanDirection
-	ScannedAt       pgtype.Timestamptz
+	ScannedAt       time.Time
 	LateMinutes     int32
 	CapturedOffline bool
 }
@@ -311,6 +389,31 @@ func (q *Queries) InsertScan(ctx context.Context, arg InsertScanParams) (int64, 
 	return result.RowsAffected(), nil
 }
 
+const insertSystemLeaveEvent = `-- name: InsertSystemLeaveEvent :exec
+insert into leave_events (pesantren_id, leave_request_id, actor_id, from_status, to_status, note, at)
+values (app_pesantren(), $1, null, $2, $3, $4, $5)
+`
+
+type InsertSystemLeaveEventParams struct {
+	LeaveRequestID uuid.UUID
+	FromStatus     *LeaveStatus
+	ToStatus       LeaveStatus
+	Note           string
+	At             time.Time
+}
+
+// Events no person triggered, such as an approval by rule.
+func (q *Queries) InsertSystemLeaveEvent(ctx context.Context, arg InsertSystemLeaveEventParams) error {
+	_, err := q.db.Exec(ctx, insertSystemLeaveEvent,
+		arg.LeaveRequestID,
+		arg.FromStatus,
+		arg.ToStatus,
+		arg.Note,
+		arg.At,
+	)
+	return err
+}
+
 const lateReturnsBySantri = `-- name: LateReturnsBySantri :many
 select s.id, s.name, r.name as room_name, count(*)::int as times, sum(g.late_minutes)::int as minutes
 from gate_scans g join leave_passes p on p.id = g.leave_pass_id
@@ -323,8 +426,8 @@ group by s.id, s.name, r.name order by minutes desc
 `
 
 type LateReturnsBySantriParams struct {
-	Since pgtype.Timestamptz
-	Until pgtype.Timestamptz
+	Since time.Time
+	Until time.Time
 }
 
 type LateReturnsBySantriRow struct {
@@ -379,15 +482,15 @@ type LeaveRow struct {
 	SantriID        uuid.UUID
 	LeaveTypeID     uuid.UUID
 	SubmittedBy     uuid.UUID
-	DepartAt        pgtype.Timestamptz
-	ReturnDueAt     pgtype.Timestamptz
+	DepartAt        time.Time
+	ReturnDueAt     time.Time
 	Destination     string
 	Reason          string
 	PickupPerson    string
 	Status          LeaveStatus
 	Approvals       int32
-	CreatedAt       pgtype.Timestamptz
-	UpdatedAt       pgtype.Timestamptz
+	CreatedAt       time.Time
+	UpdatedAt       time.Time
 	SantriName      string
 	Nis             string
 	RoomName        string
@@ -440,7 +543,7 @@ type LeaveEventsRow struct {
 	FromStatus     *LeaveStatus
 	ToStatus       LeaveStatus
 	Note           string
-	At             pgtype.Timestamptz
+	At             time.Time
 	ActorName      string
 	ActorRole      interface{}
 }
@@ -514,8 +617,8 @@ type LeaveTypeRow struct {
 	Name                string
 	DefaultMaxHours     int32
 	ApprovalLevels      int32
-	CreatedAt           pgtype.Timestamptz
-	UpdatedAt           pgtype.Timestamptz
+	CreatedAt           time.Time
+	UpdatedAt           time.Time
 	AutoApproveMaxHours int32
 }
 
@@ -549,8 +652,8 @@ type LeaveTypesRow struct {
 	Name                string
 	DefaultMaxHours     int32
 	ApprovalLevels      int32
-	CreatedAt           pgtype.Timestamptz
-	UpdatedAt           pgtype.Timestamptz
+	CreatedAt           time.Time
+	UpdatedAt           time.Time
 	AutoApproveMaxHours int32
 }
 
@@ -593,7 +696,7 @@ join room_assignments ra on ra.santri_id = s.id and ra.to_date is null
 join rooms r on r.id = ra.room_id
 join leave_types t on t.id = lr.leave_type_id
 join users u on u.id = lr.submitted_by
-where (cardinality($1::leave_status[]) = 0 or lr.status = any($1::leave_status[]))
+where (coalesce(cardinality($1::text[]), 0) = 0 or lr.status::text = any($1::text[]))
 order by
   case when lr.status = 'out' and lr.return_due_at < app_now() then 0
        when lr.status in ('submitted', 'in_review') then 1 else 2 end,
@@ -603,7 +706,7 @@ limit $3 offset $2
 `
 
 type ListLeavesParams struct {
-	Statuses []LeaveStatus
+	Statuses []string
 	Off      int32
 	Lim      int32
 }
@@ -614,15 +717,15 @@ type ListLeavesRow struct {
 	SantriID        uuid.UUID
 	LeaveTypeID     uuid.UUID
 	SubmittedBy     uuid.UUID
-	DepartAt        pgtype.Timestamptz
-	ReturnDueAt     pgtype.Timestamptz
+	DepartAt        time.Time
+	ReturnDueAt     time.Time
 	Destination     string
 	Reason          string
 	PickupPerson    string
 	Status          LeaveStatus
 	Approvals       int32
-	CreatedAt       pgtype.Timestamptz
-	UpdatedAt       pgtype.Timestamptz
+	CreatedAt       time.Time
+	UpdatedAt       time.Time
 	SantriName      string
 	Nis             string
 	RoomName        string
@@ -681,8 +784,8 @@ from leave_requests where depart_at >= $1 and depart_at < $2
 `
 
 type MonthlyLeaveStatsParams struct {
-	Since pgtype.Timestamptz
-	Until pgtype.Timestamptz
+	Since time.Time
+	Until time.Time
 }
 
 type MonthlyLeaveStatsRow struct {
@@ -742,6 +845,45 @@ func (q *Queries) Notifications(ctx context.Context, arg NotificationsParams) ([
 	return items, nil
 }
 
+const notificationsPage = `-- name: NotificationsPage :many
+select id, pesantren_id, recipient_id, template, payload, channel, sent_at, read_at from notifications where recipient_id = $1 order by sent_at desc limit $3 offset $2
+`
+
+type NotificationsPageParams struct {
+	RecipientID uuid.UUID
+	Off         int32
+	Lim         int32
+}
+
+func (q *Queries) NotificationsPage(ctx context.Context, arg NotificationsPageParams) ([]Notification, error) {
+	rows, err := q.db.Query(ctx, notificationsPage, arg.RecipientID, arg.Off, arg.Lim)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []Notification
+	for rows.Next() {
+		var i Notification
+		if err := rows.Scan(
+			&i.ID,
+			&i.PesantrenID,
+			&i.RecipientID,
+			&i.Template,
+			&i.Payload,
+			&i.Channel,
+			&i.SentAt,
+			&i.ReadAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const passByID = `-- name: PassByID :one
 select p.id, p.pesantren_id, p.leave_request_id, p.token, p.valid_from, p.valid_until, p.revoked_at, p.created_at, lr.santri_id, lr.status, lr.return_due_at, s.name as santri_name, s.nis, r.name as room_name
 from leave_passes p join leave_requests lr on lr.id = p.leave_request_id
@@ -756,13 +898,13 @@ type PassByIDRow struct {
 	PesantrenID    uuid.UUID
 	LeaveRequestID uuid.UUID
 	Token          string
-	ValidFrom      pgtype.Timestamptz
-	ValidUntil     pgtype.Timestamptz
-	RevokedAt      pgtype.Timestamptz
-	CreatedAt      pgtype.Timestamptz
+	ValidFrom      time.Time
+	ValidUntil     time.Time
+	RevokedAt      *time.Time
+	CreatedAt      time.Time
 	SantriID       uuid.UUID
 	Status         LeaveStatus
-	ReturnDueAt    pgtype.Timestamptz
+	ReturnDueAt    time.Time
 	SantriName     string
 	Nis            string
 	RoomName       string
@@ -827,10 +969,10 @@ type RecentScansRow struct {
 	GateID          uuid.UUID
 	ScannedBy       *uuid.UUID
 	Direction       ScanDirection
-	ScannedAt       pgtype.Timestamptz
+	ScannedAt       time.Time
 	LateMinutes     int32
 	CapturedOffline bool
-	CreatedAt       pgtype.Timestamptz
+	CreatedAt       time.Time
 	SantriName      string
 	RoomName        string
 }
@@ -873,7 +1015,7 @@ update leave_passes set revoked_at = $1 where leave_request_id = $2 and revoked_
 `
 
 type RevokePassParams struct {
-	At             pgtype.Timestamptz
+	At             *time.Time
 	LeaveRequestID uuid.UUID
 }
 
@@ -904,6 +1046,46 @@ func (q *Queries) RevokedPasses(ctx context.Context) ([]uuid.UUID, error) {
 		return nil, err
 	}
 	return items, nil
+}
+
+const scanByID = `-- name: ScanByID :one
+select g.id, g.pesantren_id, g.leave_pass_id, g.gate_id, g.scanned_by, g.direction, g.scanned_at, g.late_minutes, g.captured_offline, g.created_at, lr.status as leave_status
+from gate_scans g join leave_passes p on p.id = g.leave_pass_id
+join leave_requests lr on lr.id = p.leave_request_id
+where g.id = $1
+`
+
+type ScanByIDRow struct {
+	ID              uuid.UUID
+	PesantrenID     uuid.UUID
+	LeavePassID     uuid.UUID
+	GateID          uuid.UUID
+	ScannedBy       *uuid.UUID
+	Direction       ScanDirection
+	ScannedAt       time.Time
+	LateMinutes     int32
+	CapturedOffline bool
+	CreatedAt       time.Time
+	LeaveStatus     LeaveStatus
+}
+
+func (q *Queries) ScanByID(ctx context.Context, id uuid.UUID) (ScanByIDRow, error) {
+	row := q.db.QueryRow(ctx, scanByID, id)
+	var i ScanByIDRow
+	err := row.Scan(
+		&i.ID,
+		&i.PesantrenID,
+		&i.LeavePassID,
+		&i.GateID,
+		&i.ScannedBy,
+		&i.Direction,
+		&i.ScannedAt,
+		&i.LateMinutes,
+		&i.CapturedOffline,
+		&i.CreatedAt,
+		&i.LeaveStatus,
+	)
+	return i, err
 }
 
 const scanFor = `-- name: ScanFor :one
@@ -940,7 +1122,7 @@ update leave_requests set status = $1, approvals = $2, updated_at = $3 where id 
 type UpdateLeaveParams struct {
 	Status    LeaveStatus
 	Approvals int32
-	At        pgtype.Timestamptz
+	At        time.Time
 	ID        uuid.UUID
 }
 
