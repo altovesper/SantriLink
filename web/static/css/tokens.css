@@ -1,0 +1,43 @@
+/* SantriLink tokens (docs/FONDASI.md section 7). Shared by the web app and
+   both PWAs, so colours, radius and status words stay identical. */
+
+@font-face { font-family: "Fraunces"; src: url("/static/vendor/fonts/fraunces.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Hanken Grotesk"; src: url("/static/vendor/fonts/hanken-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Hanken Grotesk"; src: url("/static/vendor/fonts/hanken-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Hanken Grotesk"; src: url("/static/vendor/fonts/hanken-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Hanken Grotesk"; src: url("/static/vendor/fonts/hanken-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("/static/vendor/fonts/plex-mono-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("/static/vendor/fonts/plex-mono-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+
+:root {
+  --ink: #1E2418;
+  --paper: #F4EFE3;
+  --sheet: #FFFCF5;
+  --olive: #4F5D2F;
+  --olive-deep: #2F3A1C;
+  --olive-wash: #E6E7D3;
+  --gold: #C9962B;
+  --gold-ink: #8A6414;
+  --gold-wash: #F6E9C8;
+  --night: #1F2A44;
+  --night-2: #2A3756;
+  --ok: #2F7D4F;
+  --ok-wash: #E1EEDF;
+  --late: #A86206;
+  --late-wash: #F7E7CC;
+  --no: #B3392F;
+  --no-wash: #F5DFD9;
+  --muted: #66705E;
+  --line: rgba(30, 36, 24, 0.14);
+  --line-strong: rgba(30, 36, 24, 0.28);
+
+  --display: "Fraunces", Georgia, serif;
+  --body: "Hanken Grotesk", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --r: 4px;
+  --r-sm: 2px;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --fast: 140ms;
+  --mid: 220ms;
+}

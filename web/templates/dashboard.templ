@@ -1,0 +1,206 @@
+package templates
+
+// Figures are the three numbers at the top of the dashboard; the SSE hub
+// re-renders this alone when a scan or a decision changes them.
+type Figures struct {
+	OnCampus, OnLeave, Late, Total int
+	Updated                         string
+	Bump                            bool
+}
+
+type LateRow struct {
+	LeaveID, Name, Room, Due, LateBy, Pickup string
+}
+
+type LeaveRow struct {
+	ID, Name, Room, Type, When, Status, Tone, Next string
+}
+
+type TonightCell struct {
+	Room, Name string
+	Gap        bool
+	Borrow     string
+}
+
+type Dashboard struct {
+	Shell       Shell
+	Greeting    string
+	Figures     Figures
+	Late        []LateRow
+	Waiting     []LeaveRow
+	WaitingPage Page
+	Tonight     []TonightCell
+	TonightDate string
+	Gaps        int
+}
+
+templ FiguresPanel(f Figures) {
+	<div class="figures" id="figures">
+		<div class="figure">
+			<span class="eyebrow">Di pondok</span>
+			<strong class={ templ.KV("bump", f.Bump) }>{ itoa(f.OnCampus) }</strong>
+			<small>dari { itoa(f.Total) } santri aktif</small>
+		</div>
+		<div class="figure">
+			<span class="eyebrow">Sedang izin</span>
+			<strong class={ templ.KV("bump", f.Bump) }>{ itoa(f.OnLeave) }</strong>
+			<small>di luar, belum lewat batas</small>
+		</div>
+		<div class={ "figure", templ.KV("is-late", f.Late > 0) }>
+			<span class="eyebrow">
+				if f.Late > 0 {
+					@IconC("triangle-alert", "i-sm")
+				}
+				Terlambat kembali
+			</span>
+			<strong class={ templ.KV("bump", f.Bump) }>{ itoa(f.Late) }</strong>
+			<small>
+				if f.Late == 0 {
+					semua kembali tepat waktu
+				} else {
+					lewat batas kembali
+				}
+			</small>
+		</div>
+	</div>
+}
+
+templ DashboardPage(d Dashboard) {
+	@App(d.Shell) {
+		<div class="head">
+			<div>
+				<span class="eyebrow">Dasbor · { d.TonightDate }</span>
+				<h1>{ d.Greeting }</h1>
+				<p class="lead">
+					if d.Figures.Late > 0 {
+						{ itoa(d.Figures.Late) } santri belum kembali dan { itoa(d.WaitingPage.Total) } izin menunggu keputusan. Angka di bawah berubah sendiri saat gerbang memindai surat izin.
+					} else {
+						Semua santri yang izin sudah kembali. Angka di bawah berubah sendiri saat gerbang memindai surat izin.
+					}
+				</p>
+			</div>
+		</div>
+		<div class="dash">
+			<div class="dash-left">
+				<section class="panel" hx-ext="sse" sse-connect="/app/events">
+					<div class="panel-head">
+						<h2>Keadaan pondok</h2>
+						<span class="meta">langsung dari gerbang</span>
+						<span class="right live" id="live">
+							@IconC("refresh-cw", "i-sm")
+							<span>diperbarui { d.Figures.Updated }</span>
+						</span>
+					</div>
+					<div sse-swap="figures" hx-swap="outerHTML" hx-target="#figures">
+						@FiguresPanel(d.Figures)
+					</div>
+				</section>
+				<section class="panel">
+					<div class="panel-head">
+						<h2>Terlambat kembali</h2>
+						<span class="meta">paling lama terlambat di atas</span>
+						<a class="right" href="/app/izin?tab=di-luar">Semua yang di luar</a>
+					</div>
+					if len(d.Late) == 0 {
+						<div class="rows-empty">
+							@Icon("circle-check")
+							<div><b>Tidak ada yang terlambat.</b>Santri yang lewat batas kembali akan muncul di sini, lengkap dengan penjemputnya.</div>
+						</div>
+					} else {
+						<ul class="rows">
+							for _, l := range d.Late {
+								<li class="late-row">
+									<span class="avatar">{ initials(l.Name) }</span>
+									<a class="row-main" href={ templ.SafeURL("/app/izin?sel=" + l.LeaveID) } style="color:inherit;text-decoration:none">
+										<b>{ l.Name }</b>
+										<small>{ l.Room } · dijemput { l.Pickup } · batas { l.Due }</small>
+									</a>
+									<div class="row-end">
+										<b>{ l.LateBy }</b>
+										<span class="muted">lewat batas</span>
+									</div>
+								</li>
+							}
+						</ul>
+					}
+				</section>
+				<section class="panel">
+					<div class="panel-head">
+						<h2>Piket malam ini</h2>
+						<span class="meta">{ itoa(len(d.Tonight)) } kamar, jadwal terbit</span>
+						<a class="right" href="/app/piket">Buka jadwal</a>
+					</div>
+					<div class="tonight">
+						for _, c := range d.Tonight {
+							<div class={ templ.KV("gap", c.Gap) }>
+								<span class="eyebrow">{ c.Room }</span>
+								if c.Gap {
+									<b>Celah</b>
+								} else {
+									<b>{ c.Name }</b>
+								}
+							</div>
+						}
+					</div>
+					if d.Gaps > 0 {
+						<div class="panel-foot">
+							@IconC("triangle-alert", "i-sm t-no")
+							<span>{ itoa(d.Gaps) } kamar tanpa petugas malam ini. Buka jadwal untuk melihat saran pinjaman.</span>
+						</div>
+					}
+				</section>
+			</div>
+			<div class="dash-right">
+				<section class="panel">
+					<div class="panel-head">
+						<h2>Menunggu keputusan</h2>
+						<span class="meta">urut tanggal berangkat</span>
+					</div>
+					if d.WaitingPage.Total == 0 {
+						<div class="rows-empty">
+							@Icon("clipboard-check")
+							<div><b>Tidak ada izin yang menunggu.</b>Pengajuan baru dari wali muncul di sini tanpa perlu memuat ulang.</div>
+						</div>
+					} else {
+						<ul class="rows">
+							for _, r := range d.Waiting {
+								<li>
+									<a class="row-main" href={ templ.SafeURL("/app/izin?sel=" + r.ID) } style="color:inherit;text-decoration:none">
+										<b>{ r.Name }</b>
+										<small>{ r.Type } · { r.Room }</small>
+									</a>
+									<div class="row-end">
+										<b>{ r.When }</b>
+										<span class={ "t-" + r.Tone }>{ r.Next }</span>
+									</div>
+								</li>
+							}
+						</ul>
+						<div class="panel-foot">
+							@Pager(d.WaitingPage)
+						</div>
+					}
+				</section>
+				<section class="panel">
+					<div class="panel-head">
+						<h2>Pintasan</h2>
+					</div>
+					<div class="panel-body" style="display:grid;gap:10px">
+						<a class="btn ghost" href="/app/piket">
+							@Icon("moon-star")
+							Susun jadwal piket berikutnya
+						</a>
+						<a class="btn ghost" href="/app/laporan">
+							@Icon("printer")
+							Cetak laporan bulan ini
+						</a>
+						<a class="btn ghost" href="/gerbang" target="_blank">
+							@Icon("scan-line")
+							Buka layar gerbang
+						</a>
+					</div>
+				</section>
+			</div>
+		</div>
+	}
+}

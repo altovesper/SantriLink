@@ -9,7 +9,7 @@ from leave_types t left join approval_rules ar on ar.leave_type_id = t.id where 
 
 -- name: CountLeaves :one
 select count(*) from leave_requests lr
-where (cardinality(@statuses::leave_status[]) = 0 or lr.status = any(@statuses::leave_status[]));
+where (cardinality(@statuses::text[]) = 0 or lr.status::text = any(@statuses::text[]));
 
 -- name: ListLeaves :many
 select lr.*, s.name as santri_name, s.nis, r.name as room_name, t.name as type_name,
@@ -20,7 +20,7 @@ join room_assignments ra on ra.santri_id = s.id and ra.to_date is null
 join rooms r on r.id = ra.room_id
 join leave_types t on t.id = lr.leave_type_id
 join users u on u.id = lr.submitted_by
-where (cardinality(@statuses::leave_status[]) = 0 or lr.status = any(@statuses::leave_status[]))
+where (cardinality(@statuses::text[]) = 0 or lr.status::text = any(@statuses::text[]))
 order by
   case when lr.status = 'out' and lr.return_due_at < app_now() then 0
        when lr.status in ('submitted', 'in_review') then 1 else 2 end,

@@ -7,9 +7,9 @@ package sqlc
 
 import (
 	"context"
+	"time"
 
 	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const childLeaves = `-- name: ChildLeaves :many
@@ -30,15 +30,15 @@ type ChildLeavesRow struct {
 	SantriID       uuid.UUID
 	LeaveTypeID    uuid.UUID
 	SubmittedBy    uuid.UUID
-	DepartAt       pgtype.Timestamptz
-	ReturnDueAt    pgtype.Timestamptz
+	DepartAt       time.Time
+	ReturnDueAt    time.Time
 	Destination    string
 	Reason         string
 	PickupPerson   string
 	Status         LeaveStatus
 	Approvals      int32
-	CreatedAt      pgtype.Timestamptz
-	UpdatedAt      pgtype.Timestamptz
+	CreatedAt      time.Time
+	UpdatedAt      time.Time
 	TypeName       string
 	ApprovalLevels int32
 }
@@ -82,10 +82,10 @@ func (q *Queries) ChildLeaves(ctx context.Context, arg ChildLeavesParams) ([]Chi
 
 const countLeaves = `-- name: CountLeaves :one
 select count(*) from leave_requests lr
-where (cardinality($1::leave_status[]) = 0 or lr.status = any($1::leave_status[]))
+where (cardinality($1::text[]) = 0 or lr.status::text = any($1::text[]))
 `
 
-func (q *Queries) CountLeaves(ctx context.Context, statuses []LeaveStatus) (int64, error) {
+func (q *Queries) CountLeaves(ctx context.Context, statuses []string) (int64, error) {
 	row := q.db.QueryRow(ctx, countLeaves, statuses)
 	var count int64
 	err := row.Scan(&count)
@@ -131,7 +131,7 @@ type InsertApprovalParams struct {
 	Level          int32
 	Decision       ApprovalDecision
 	Note           string
-	At             pgtype.Timestamptz
+	At             time.Time
 }
 
 func (q *Queries) InsertApproval(ctx context.Context, arg InsertApprovalParams) error {
@@ -156,13 +156,13 @@ returning id, pesantren_id, santri_id, leave_type_id, submitted_by, depart_at, r
 type InsertLeaveParams struct {
 	SantriID     uuid.UUID
 	LeaveTypeID  uuid.UUID
-	DepartAt     pgtype.Timestamptz
-	ReturnDueAt  pgtype.Timestamptz
+	DepartAt     time.Time
+	ReturnDueAt  time.Time
 	Destination  string
 	Reason       string
 	PickupPerson string
 	Status       LeaveStatus
-	CreatedAt    pgtype.Timestamptz
+	CreatedAt    time.Time
 }
 
 func (q *Queries) InsertLeave(ctx context.Context, arg InsertLeaveParams) (LeaveRequest, error) {
@@ -207,7 +207,7 @@ type InsertLeaveEventParams struct {
 	FromStatus     *LeaveStatus
 	ToStatus       LeaveStatus
 	Note           string
-	At             pgtype.Timestamptz
+	At             time.Time
 }
 
 func (q *Queries) InsertLeaveEvent(ctx context.Context, arg InsertLeaveEventParams) error {
@@ -231,7 +231,7 @@ type InsertNotificationParams struct {
 	Template    string
 	Payload     []byte
 	Channel     NotificationChannel
-	SentAt      pgtype.Timestamptz
+	SentAt      time.Time
 }
 
 func (q *Queries) InsertNotification(ctx context.Context, arg InsertNotificationParams) error {
@@ -254,8 +254,8 @@ returning id, pesantren_id, leave_request_id, token, valid_from, valid_until, re
 type InsertPassParams struct {
 	LeaveRequestID uuid.UUID
 	Token          string
-	ValidFrom      pgtype.Timestamptz
-	ValidUntil     pgtype.Timestamptz
+	ValidFrom      time.Time
+	ValidUntil     time.Time
 }
 
 func (q *Queries) InsertPass(ctx context.Context, arg InsertPassParams) (LeavePass, error) {
@@ -290,7 +290,7 @@ type InsertScanParams struct {
 	LeavePassID     uuid.UUID
 	GateID          uuid.UUID
 	Direction       ScanDirection
-	ScannedAt       pgtype.Timestamptz
+	ScannedAt       time.Time
 	LateMinutes     int32
 	CapturedOffline bool
 }
@@ -323,8 +323,8 @@ group by s.id, s.name, r.name order by minutes desc
 `
 
 type LateReturnsBySantriParams struct {
-	Since pgtype.Timestamptz
-	Until pgtype.Timestamptz
+	Since time.Time
+	Until time.Time
 }
 
 type LateReturnsBySantriRow struct {
@@ -379,15 +379,15 @@ type LeaveRow struct {
 	SantriID        uuid.UUID
 	LeaveTypeID     uuid.UUID
 	SubmittedBy     uuid.UUID
-	DepartAt        pgtype.Timestamptz
-	ReturnDueAt     pgtype.Timestamptz
+	DepartAt        time.Time
+	ReturnDueAt     time.Time
 	Destination     string
 	Reason          string
 	PickupPerson    string
 	Status          LeaveStatus
 	Approvals       int32
-	CreatedAt       pgtype.Timestamptz
-	UpdatedAt       pgtype.Timestamptz
+	CreatedAt       time.Time
+	UpdatedAt       time.Time
 	SantriName      string
 	Nis             string
 	RoomName        string
@@ -440,7 +440,7 @@ type LeaveEventsRow struct {
 	FromStatus     *LeaveStatus
 	ToStatus       LeaveStatus
 	Note           string
-	At             pgtype.Timestamptz
+	At             time.Time
 	ActorName      string
 	ActorRole      interface{}
 }
@@ -514,8 +514,8 @@ type LeaveTypeRow struct {
 	Name                string
 	DefaultMaxHours     int32
 	ApprovalLevels      int32
-	CreatedAt           pgtype.Timestamptz
-	UpdatedAt           pgtype.Timestamptz
+	CreatedAt           time.Time
+	UpdatedAt           time.Time
 	AutoApproveMaxHours int32
 }
 
@@ -549,8 +549,8 @@ type LeaveTypesRow struct {
 	Name                string
 	DefaultMaxHours     int32
 	ApprovalLevels      int32
-	CreatedAt           pgtype.Timestamptz
-	UpdatedAt           pgtype.Timestamptz
+	CreatedAt           time.Time
+	UpdatedAt           time.Time
 	AutoApproveMaxHours int32
 }
 
@@ -593,7 +593,7 @@ join room_assignments ra on ra.santri_id = s.id and ra.to_date is null
 join rooms r on r.id = ra.room_id
 join leave_types t on t.id = lr.leave_type_id
 join users u on u.id = lr.submitted_by
-where (cardinality($1::leave_status[]) = 0 or lr.status = any($1::leave_status[]))
+where (cardinality($1::text[]) = 0 or lr.status::text = any($1::text[]))
 order by
   case when lr.status = 'out' and lr.return_due_at < app_now() then 0
        when lr.status in ('submitted', 'in_review') then 1 else 2 end,
@@ -603,7 +603,7 @@ limit $3 offset $2
 `
 
 type ListLeavesParams struct {
-	Statuses []LeaveStatus
+	Statuses []string
 	Off      int32
 	Lim      int32
 }
@@ -614,15 +614,15 @@ type ListLeavesRow struct {
 	SantriID        uuid.UUID
 	LeaveTypeID     uuid.UUID
 	SubmittedBy     uuid.UUID
-	DepartAt        pgtype.Timestamptz
-	ReturnDueAt     pgtype.Timestamptz
+	DepartAt        time.Time
+	ReturnDueAt     time.Time
 	Destination     string
 	Reason          string
 	PickupPerson    string
 	Status          LeaveStatus
 	Approvals       int32
-	CreatedAt       pgtype.Timestamptz
-	UpdatedAt       pgtype.Timestamptz
+	CreatedAt       time.Time
+	UpdatedAt       time.Time
 	SantriName      string
 	Nis             string
 	RoomName        string
@@ -681,8 +681,8 @@ from leave_requests where depart_at >= $1 and depart_at < $2
 `
 
 type MonthlyLeaveStatsParams struct {
-	Since pgtype.Timestamptz
-	Until pgtype.Timestamptz
+	Since time.Time
+	Until time.Time
 }
 
 type MonthlyLeaveStatsRow struct {
@@ -756,13 +756,13 @@ type PassByIDRow struct {
 	PesantrenID    uuid.UUID
 	LeaveRequestID uuid.UUID
 	Token          string
-	ValidFrom      pgtype.Timestamptz
-	ValidUntil     pgtype.Timestamptz
-	RevokedAt      pgtype.Timestamptz
-	CreatedAt      pgtype.Timestamptz
+	ValidFrom      time.Time
+	ValidUntil     time.Time
+	RevokedAt      *time.Time
+	CreatedAt      time.Time
 	SantriID       uuid.UUID
 	Status         LeaveStatus
-	ReturnDueAt    pgtype.Timestamptz
+	ReturnDueAt    time.Time
 	SantriName     string
 	Nis            string
 	RoomName       string
@@ -827,10 +827,10 @@ type RecentScansRow struct {
 	GateID          uuid.UUID
 	ScannedBy       *uuid.UUID
 	Direction       ScanDirection
-	ScannedAt       pgtype.Timestamptz
+	ScannedAt       time.Time
 	LateMinutes     int32
 	CapturedOffline bool
-	CreatedAt       pgtype.Timestamptz
+	CreatedAt       time.Time
 	SantriName      string
 	RoomName        string
 }
@@ -873,7 +873,7 @@ update leave_passes set revoked_at = $1 where leave_request_id = $2 and revoked_
 `
 
 type RevokePassParams struct {
-	At             pgtype.Timestamptz
+	At             *time.Time
 	LeaveRequestID uuid.UUID
 }
 
@@ -940,7 +940,7 @@ update leave_requests set status = $1, approvals = $2, updated_at = $3 where id 
 type UpdateLeaveParams struct {
 	Status    LeaveStatus
 	Approvals int32
-	At        pgtype.Timestamptz
+	At        time.Time
 	ID        uuid.UUID
 }
 

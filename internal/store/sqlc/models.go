@@ -11,7 +11,6 @@ import (
 
 	"github.com/altovesper/santrilink/internal/duty"
 	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type ActiveStatus string
@@ -713,8 +712,8 @@ type ApprovalRule struct {
 	LeaveTypeID         uuid.UUID
 	AutoApproveMaxHours int32
 	MaxPerMonth         *int32
-	CreatedAt           pgtype.Timestamptz
-	UpdatedAt           pgtype.Timestamptz
+	CreatedAt           time.Time
+	UpdatedAt           time.Time
 }
 
 type AuditLog struct {
@@ -725,7 +724,7 @@ type AuditLog struct {
 	Entity      string
 	EntityID    *uuid.UUID
 	Diff        []byte
-	At          pgtype.Timestamptz
+	At          time.Time
 }
 
 type DutyAssignment struct {
@@ -738,8 +737,8 @@ type DutyAssignment struct {
 	Status      AssignmentStatus
 	ReasonCode  string
 	ReasonFacts duty.Facts
-	CreatedAt   pgtype.Timestamptz
-	UpdatedAt   pgtype.Timestamptz
+	CreatedAt   time.Time
+	UpdatedAt   time.Time
 }
 
 type DutyChange struct {
@@ -751,7 +750,7 @@ type DutyChange struct {
 	ToSantriID   *uuid.UUID
 	ChangedBy    *uuid.UUID
 	Reason       string
-	At           pgtype.Timestamptz
+	At           time.Time
 }
 
 type DutyFairness struct {
@@ -770,16 +769,16 @@ type DutyRoster struct {
 	Status        RosterStatus
 	EngineVersion string
 	GeneratedBy   *uuid.UUID
-	PublishedAt   pgtype.Timestamptz
-	CreatedAt     pgtype.Timestamptz
-	UpdatedAt     pgtype.Timestamptz
+	PublishedAt   *time.Time
+	CreatedAt     time.Time
+	UpdatedAt     time.Time
 }
 
 type Gate struct {
 	ID          uuid.UUID
 	PesantrenID uuid.UUID
 	Name        string
-	CreatedAt   pgtype.Timestamptz
+	CreatedAt   time.Time
 }
 
 type GateScan struct {
@@ -789,10 +788,10 @@ type GateScan struct {
 	GateID          uuid.UUID
 	ScannedBy       *uuid.UUID
 	Direction       ScanDirection
-	ScannedAt       pgtype.Timestamptz
+	ScannedAt       time.Time
 	LateMinutes     int32
 	CapturedOffline bool
-	CreatedAt       pgtype.Timestamptz
+	CreatedAt       time.Time
 }
 
 type GuardianLink struct {
@@ -801,7 +800,7 @@ type GuardianLink struct {
 	GuardianID  uuid.UUID
 	Relation    GuardianRelation
 	IsPrimary   bool
-	CreatedAt   pgtype.Timestamptz
+	CreatedAt   time.Time
 }
 
 type LeaveApproval struct {
@@ -812,7 +811,7 @@ type LeaveApproval struct {
 	Level          int32
 	Decision       ApprovalDecision
 	Note           string
-	At             pgtype.Timestamptz
+	At             time.Time
 }
 
 type LeaveEvent struct {
@@ -823,7 +822,7 @@ type LeaveEvent struct {
 	FromStatus     *LeaveStatus
 	ToStatus       LeaveStatus
 	Note           string
-	At             pgtype.Timestamptz
+	At             time.Time
 }
 
 type LeavePass struct {
@@ -831,10 +830,10 @@ type LeavePass struct {
 	PesantrenID    uuid.UUID
 	LeaveRequestID uuid.UUID
 	Token          string
-	ValidFrom      pgtype.Timestamptz
-	ValidUntil     pgtype.Timestamptz
-	RevokedAt      pgtype.Timestamptz
-	CreatedAt      pgtype.Timestamptz
+	ValidFrom      time.Time
+	ValidUntil     time.Time
+	RevokedAt      *time.Time
+	CreatedAt      time.Time
 }
 
 type LeaveRequest struct {
@@ -843,15 +842,15 @@ type LeaveRequest struct {
 	SantriID     uuid.UUID
 	LeaveTypeID  uuid.UUID
 	SubmittedBy  uuid.UUID
-	DepartAt     pgtype.Timestamptz
-	ReturnDueAt  pgtype.Timestamptz
+	DepartAt     time.Time
+	ReturnDueAt  time.Time
 	Destination  string
 	Reason       string
 	PickupPerson string
 	Status       LeaveStatus
 	Approvals    int32
-	CreatedAt    pgtype.Timestamptz
-	UpdatedAt    pgtype.Timestamptz
+	CreatedAt    time.Time
+	UpdatedAt    time.Time
 }
 
 type LeaveType struct {
@@ -861,8 +860,8 @@ type LeaveType struct {
 	Name            string
 	DefaultMaxHours int32
 	ApprovalLevels  int32
-	CreatedAt       pgtype.Timestamptz
-	UpdatedAt       pgtype.Timestamptz
+	CreatedAt       time.Time
+	UpdatedAt       time.Time
 }
 
 type MonthlyReport struct {
@@ -880,8 +879,8 @@ type Notification struct {
 	Template    string
 	Payload     []byte
 	Channel     NotificationChannel
-	SentAt      pgtype.Timestamptz
-	ReadAt      pgtype.Timestamptz
+	SentAt      time.Time
+	ReadAt      *time.Time
 }
 
 type OnCampusNow struct {
@@ -889,7 +888,7 @@ type OnCampusNow struct {
 	PesantrenID    uuid.UUID
 	State          string
 	LeaveRequestID uuid.UUID
-	ReturnDueAt    pgtype.Timestamptz
+	ReturnDueAt    time.Time
 }
 
 type Pesantren struct {
@@ -900,18 +899,18 @@ type Pesantren struct {
 	Timezone       string
 	Settings       []byte
 	PassPublicKeys []string
-	CreatedAt      pgtype.Timestamptz
-	UpdatedAt      pgtype.Timestamptz
-	ArchivedAt     pgtype.Timestamptz
+	CreatedAt      time.Time
+	UpdatedAt      time.Time
+	ArchivedAt     *time.Time
 }
 
 type RollCall struct {
 	ID          uuid.UUID
 	PesantrenID uuid.UUID
-	HeldAt      pgtype.Timestamptz
+	HeldAt      time.Time
 	Kind        RollCallKind
 	LedBy       *uuid.UUID
-	CreatedAt   pgtype.Timestamptz
+	CreatedAt   time.Time
 }
 
 type RollCallMark struct {
@@ -929,9 +928,9 @@ type Room struct {
 	Capacity    int32
 	MusyrifID   *uuid.UUID
 	SortOrder   int32
-	CreatedAt   pgtype.Timestamptz
-	UpdatedAt   pgtype.Timestamptz
-	ArchivedAt  pgtype.Timestamptz
+	CreatedAt   time.Time
+	UpdatedAt   time.Time
+	ArchivedAt  *time.Time
 }
 
 type RoomAssignment struct {
@@ -941,7 +940,7 @@ type RoomAssignment struct {
 	RoomID      uuid.UUID
 	FromDate    time.Time
 	ToDate      *time.Time
-	CreatedAt   pgtype.Timestamptz
+	CreatedAt   time.Time
 }
 
 type Santri struct {
@@ -955,9 +954,9 @@ type Santri struct {
 	ClassLevel  string
 	PhotoUrl    *string
 	Status      SantriStatus
-	CreatedAt   pgtype.Timestamptz
-	UpdatedAt   pgtype.Timestamptz
-	ArchivedAt  pgtype.Timestamptz
+	CreatedAt   time.Time
+	UpdatedAt   time.Time
+	ArchivedAt  *time.Time
 }
 
 type SantriCondition struct {
@@ -969,7 +968,7 @@ type SantriCondition struct {
 	ToDate      time.Time
 	Note        string
 	RecordedBy  *uuid.UUID
-	CreatedAt   pgtype.Timestamptz
+	CreatedAt   time.Time
 }
 
 type User struct {
@@ -980,9 +979,9 @@ type User struct {
 	Login       string
 	Role        UserRole
 	Status      ActiveStatus
-	CreatedAt   pgtype.Timestamptz
-	UpdatedAt   pgtype.Timestamptz
-	ArchivedAt  pgtype.Timestamptz
+	CreatedAt   time.Time
+	UpdatedAt   time.Time
+	ArchivedAt  *time.Time
 }
 
 type Violation struct {
@@ -993,6 +992,6 @@ type Violation struct {
 	Points      int32
 	Note        string
 	RecordedBy  *uuid.UUID
-	At          pgtype.Timestamptz
-	CreatedAt   pgtype.Timestamptz
+	At          time.Time
+	CreatedAt   time.Time
 }

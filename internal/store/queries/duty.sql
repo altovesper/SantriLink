@@ -90,3 +90,18 @@ join rooms r on r.id = ra.room_id
 where f.month >= @since::date
 group by f.santri_id, s.name, r.id, r.name, r.sort_order
 order by r.sort_order, s.name;
+
+-- name: ListRosters :many
+select * from duty_rosters where status in ('draft', 'published') and period_end >= @day::date
+order by period_start;
+
+-- name: AssignmentChanges :many
+select c.*, coalesce(u.name, '') as changed_by_name,
+       coalesce(f.name, '') as from_name, coalesce(t.name, '') as to_name
+from duty_changes c left join users u on u.id = c.changed_by
+left join santri f on f.id = c.from_santri_id left join santri t on t.id = c.to_santri_id
+where c.assignment_id = @assignment_id order by c.at desc;
+
+-- name: CountRosterChanges :one
+select count(*) from duty_changes c join duty_assignments a on a.id = c.assignment_id
+where a.roster_id = @roster_id;

@@ -1,0 +1,48 @@
+package templates
+
+type Persona struct {
+	Login, Name, Role, Task, Surface, Icon string
+}
+
+templ LoginPage(pesantren string, people []Persona) {
+	<!DOCTYPE html>
+	<html lang="id">
+		<head>
+			@Head("Masuk · SantriLink")
+		</head>
+		<body>
+			<div class="login">
+				<aside class="login-side">
+					<a class="brand" href="/">
+						<img class="brand-mark" src="/static/brand-mark.svg" alt=""/>
+						<span class="brand-name">SantriLink</span>
+					</a>
+					<h1>Masuk sebagai siapa?</h1>
+					<p>Demo ini tidak memakai kata sandi. Pilih satu peran untuk melihat { pesantren } dari kursinya. Setiap peran melihat data yang berbeda, dijaga oleh Row-Level Security di Postgres.</p>
+					<p class="mono" style="font-size:12px;margin-top:auto;padding-top:32px">Proyek SCRIPTA Team · data fiktif</p>
+				</aside>
+				<main class="login-main">
+					<span class="eyebrow">{ pesantren }</span>
+					<div class="personas">
+						for _, p := range people {
+							<form method="post" action="/masuk">
+								<input type="hidden" name="login" value={ p.Login }/>
+								<button class="persona" type="submit">
+									<span class="avatar lg">{ initials(p.Name) }</span>
+									<span>
+										<b>{ p.Name }</b>
+										<small>{ p.Role } · { p.Task }</small>
+									</span>
+									<span class="surface">
+										@IconC(p.Icon, "i-sm")
+										{ p.Surface }
+									</span>
+								</button>
+							</form>
+						}
+					</div>
+				</main>
+			</div>
+		</body>
+	</html>
+}

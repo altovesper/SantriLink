@@ -1,0 +1,138 @@
+package templates
+
+// Shell is what every web app page knows about the session.
+type Shell struct {
+	Title     string
+	Active    string // dasbor, piket, izin, santri, laporan, panduan
+	Crumb     string
+	UserName  string
+	UserRole  string
+	Pesantren string
+	Clock     string // "Sel, 22 Des 2026 · 20.15 WIB"
+	Waiting   int    // leave requests waiting for this user
+}
+
+templ Head(title string) {
+	<meta charset="utf-8"/>
+	<meta name="viewport" content="width=device-width, initial-scale=1"/>
+	<title>{ title }</title>
+	<link rel="icon" href="/static/brand-mark.svg" type="image/svg+xml"/>
+	<link rel="preload" href="/static/vendor/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin/>
+	<link rel="preload" href="/static/vendor/fonts/hanken-400.woff2" as="font" type="font/woff2" crossorigin/>
+	<link rel="stylesheet" href="/static/css/tokens.css?v=1"/>
+	<link rel="stylesheet" href="/static/css/app.css?v=1"/>
+}
+
+templ navLink(s Shell, key, href, icon, label string) {
+	<a
+		href={ templ.SafeURL(href) }
+		if s.Active == key {
+			aria-current="page"
+		}
+	>
+		@Icon(icon)
+		<span class="lbl">{ label }</span>
+		if key == "izin" && s.Waiting > 0 {
+			<span class="count" aria-label={ itoa(s.Waiting) + " menunggu" }>{ itoa(s.Waiting) }</span>
+		}
+	</a>
+}
+
+templ App(s Shell) {
+	<!DOCTYPE html>
+	<html lang="id">
+		<head>
+			@Head(s.Title + " · SantriLink")
+			<script src="/static/vendor/htmx.min.js?v=2.0.11" defer></script>
+			<script src="/static/vendor/htmx-sse.min.js?v=2.2.4" defer></script>
+			<script src="/static/js/app.js?v=1" defer></script>
+		</head>
+		<body hx-boost="true">
+			<header class="top">
+				<div class="top-in">
+					<a class="brand" href="/app">
+						<img class="brand-mark" src="/static/brand-mark.svg" alt=""/>
+						<span>
+							<span class="brand-name">SantriLink</span>
+							<span class="brand-sub">Kepengurusan pondok yang tenang</span>
+						</span>
+					</a>
+					<nav class="nav" aria-label="Menu utama">
+						@navLink(s, "dasbor", "/app", "layout-dashboard", "Dasbor")
+						@navLink(s, "piket", "/app/piket", "moon-star", "Piket malam")
+						@navLink(s, "izin", "/app/izin", "door-open", "Izin")
+						@navLink(s, "santri", "/app/santri", "users", "Santri")
+						@navLink(s, "laporan", "/app/laporan", "file-text", "Laporan")
+						@navLink(s, "panduan", "/app/panduan", "book-open", "Panduan")
+					</nav>
+					<div class="top-right">
+						<form class="search" action="/app/santri" method="get" role="search">
+							@IconC("search", "i-sm")
+							<label class="sr" for="q">Cari santri</label>
+							<input id="q" name="q" type="search" placeholder="Cari santri atau NIS" autocomplete="off"/>
+							<span class="kbd" aria-hidden="true">/</span>
+						</form>
+						<a class="who" href="/masuk" title="Ganti peran demo">
+							<span class="avatar sm">{ initials(s.UserName) }</span>
+							<div>
+								<b>{ s.UserName }</b>
+								<small>{ s.UserRole }</small>
+							</div>
+						</a>
+					</div>
+				</div>
+			</header>
+			<div class="sub">
+				<div class="sub-in">
+					<div class="crumbs"><span>{ s.Pesantren }</span><span aria-hidden="true">/</span><b>{ s.Crumb }</b></div>
+					<div class="demo-clock"><span class="eyebrow">Waktu demo</span> <span class="mono">{ s.Clock }</span> · dikunci agar tampilan selalu sama</div>
+				</div>
+			</div>
+			<main class="page" id="main">
+				{ children... }
+			</main>
+			@Footer()
+		</body>
+	</html>
+}
+
+templ Footer() {
+	<footer class="foot">
+		<div class="foot-in">
+			<span class="scripta-tile"><img src="/static/scripta.png" alt="SCRIPTA"/></span>
+			<span>SantriLink, proyek SCRIPTA Team. Pesantren, santri, dan wali di sini fiktif.</span>
+			<span class="right"><a href="https://scripta.web.id">scripta.web.id</a></span>
+		</div>
+	</footer>
+}
+
+templ Ornament() {
+	<div class="orn" aria-hidden="true">
+		@Star()
+	</div>
+}
+
+templ Pager(p Page) {
+	<span>{ p.Range() }</span>
+	<span class="pager">
+		if p.N > 1 {
+			<a href={ templ.SafeURL(p.Href(p.N - 1)) } aria-label="Halaman sebelumnya">
+				@IconC("chevron-left", "i-sm")
+			</a>
+		} else {
+			<span class="off">
+				@IconC("chevron-left", "i-sm")
+			</span>
+		}
+		<span class="mono" style="font-size:12px;padding:0 4px">{ itoa(p.N) }/{ itoa(p.Pages()) }</span>
+		if p.N < p.Pages() {
+			<a href={ templ.SafeURL(p.Href(p.N + 1)) } aria-label="Halaman berikutnya">
+				@IconC("chevron-right", "i-sm")
+			</a>
+		} else {
+			<span class="off">
+				@IconC("chevron-right", "i-sm")
+			</span>
+		}
+	</span>
+}

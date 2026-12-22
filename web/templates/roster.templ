@@ -1,0 +1,320 @@
+package templates
+
+type RosterTab struct {
+	ID, Label, Href string
+	Active, Draft   bool
+}
+
+type DayHead struct {
+	Weekday, Day string
+	Today        bool
+}
+
+type RosterCellView struct {
+	ID, Name, Note  string
+	Gap, Changed    bool
+	Today, Selected bool
+}
+
+type RosterRow struct {
+	Room, Building string
+	Cells          []RosterCellView
+}
+
+type FairRoom struct {
+	Room   string
+	Counts []int
+	Max    int
+	Spread int
+}
+
+type Roster struct {
+	Shell     Shell
+	Tabs      []RosterTab
+	RosterID  string
+	Draft     bool
+	Period    string
+	State     string
+	Days      []DayHead
+	Rows      []RosterRow
+	Gaps      int
+	Changes   int
+	CanSusun  bool
+	NextLabel string
+	Note      templ.Component
+	Fair      []FairRoom
+	FairMax   int
+	Flash     string
+}
+
+type Candidate struct {
+	SantriID, Name, Count, Last, Why string
+	Eligible, Current               bool
+}
+
+type CellNote struct {
+	ID, Room, Date, Name string
+	Gap, Draft, History  bool
+	Reason               string
+	Count, Last          string
+	Excluded             []Excluded
+	Candidates           []Candidate
+	Borrow               *Candidate
+	BorrowRoom           string
+	Conflicts            []string
+	Changes              []string
+	Error                string
+}
+
+type Excluded struct{ Name, Why string }
+
+templ RosterPage(d Roster) {
+	@App(d.Shell) {
+		<div class="head">
+			<div>
+				<span class="eyebrow">Piket malam · { d.Period }</span>
+				<h1>Satu santri per kamar, setiap malam.</h1>
+				<p class="lead">Mesin memilih yang paling sedikit piket di kamarnya, lalu yang paling lama tidak piket. Klik sebuah nama untuk melihat alasannya atau menggantinya.</p>
+			</div>
+			<div class="actions">
+				if d.CanSusun {
+					<form method="post" action="/app/piket/susun">
+						<button class="btn ghost" type="submit">
+							@Icon("calendar-days")
+							Susun { d.NextLabel }
+						</button>
+					</form>
+				}
+				if d.Draft {
+					<form method="post" action="/app/piket/terbitkan">
+						<input type="hidden" name="roster" value={ d.RosterID }/>
+						<button class="btn gold" type="submit">
+							@Icon("send")
+							Terbitkan jadwal
+						</button>
+					</form>
+				}
+			</div>
+		</div>
+		if d.Flash != "" {
+			<div class="toast" role="status" data-autohide>
+				@IconC("circle-check", "i-sm")
+				{ d.Flash }
+			</div>
+		}
+		<div class="roster-bar">
+			<nav class="tabs" style="padding:0;border:0" aria-label="Periode">
+				for _, t := range d.Tabs {
+					<a
+						href={ templ.SafeURL(t.Href) }
+						if t.Active {
+							aria-current="page"
+						}
+					>{ t.Label }</a>
+				}
+			</nav>
+			<span class="roster-state">{ d.State }</span>
+		</div>
+		<div class="roster-wrap">
+			<div style="min-width:0">
+				<section class="panel">
+					<div class="grid-scroll">
+						<table class="duty">
+							<thead>
+								<tr>
+									<th class="room" scope="col"><span class="eyebrow">Kamar</span></th>
+									for _, h := range d.Days {
+										<th scope="col" class={ templ.KV("today", h.Today) }>
+											{ h.Weekday }
+											<b>{ h.Day }</b>
+										</th>
+									}
+								</tr>
+							</thead>
+							<tbody>
+								for _, row := range d.Rows {
+									<tr>
+										<th class="room" scope="row">{ row.Room }<small>{ row.Building }</small></th>
+										for _, c := range row.Cells {
+											<td class={ templ.KV("today", c.Today) }>
+												<button
+													type="button"
+													class={ "cell", templ.KV("gap", c.Gap), templ.KV("changed", c.Changed) }
+													aria-pressed={ boolStr(c.Selected) }
+													hx-get={ "/app/piket/sel/" + c.ID }
+													hx-target="#note"
+													hx-swap="outerHTML"
+													data-cell
+												>
+													if c.Gap {
+														<b>Celah</b>
+													} else {
+														<b>{ c.Name }</b>
+													}
+													if c.Note != "" {
+														<small>{ c.Note }</small>
+													}
+												</button>
+											</td>
+										}
+									</tr>
+								}
+							</tbody>
+						</table>
+					</div>
+					<div class="panel-foot">
+						<div class="legend" style="margin:0">
+							<span><i class="today"></i> malam ini</span>
+							<span><i class="gap"></i> celah, tidak ada yang bisa piket</span>
+							<span>
+								@IconC("arrow-left-right", "i-sm")
+								diganti manual
+							</span>
+						</div>
+						<span style="margin-left:auto">{ itoa(d.Gaps) } celah · { itoa(d.Changes) } perubahan manual</span>
+					</div>
+				</section>
+				@Ornament()
+				<section class="panel">
+					<div class="panel-head">
+						<h2>Keadilan 30 hari terakhir</h2>
+						<span class="meta">jumlah piket tiap penghuni, per kamar</span>
+					</div>
+					<div class="panel-body fair">
+						for _, f := range d.Fair {
+							<div class="fair-row">
+								<span>{ f.Room }</span>
+								<span class="bars" title={ "Jumlah piket per penghuni" }>
+									for _, c := range f.Counts {
+										<i
+											class={ templ.KV("lo", c < f.Max) }
+											style={ barHeight(c, d.FairMax) }
+										></i>
+									}
+								</span>
+								<span class={ "r", templ.KV("t-ok", f.Spread <= 1), templ.KV("t-late", f.Spread > 1) }>±{ itoa(f.Spread) }</span>
+							</div>
+						}
+						<p class="muted" style="font-size:13px;margin-top:10px">Satu batang satu santri; tinggi batang jumlah piketnya. Angka di kanan adalah selisih terbanyak dan tersedikit di kamar itu. Selisih lebih dari 1 biasanya karena izin atau sakit.</p>
+					</div>
+				</section>
+			</div>
+			@d.Note
+		</div>
+	}
+}
+
+templ NotePanel(n CellNote) {
+	<aside class="note" id="note" aria-live="polite">
+		<div class="note-head">
+			<span class="eyebrow">{ n.Room } · { n.Date }</span>
+			if n.Gap {
+				<h2 class="t-no">Celah</h2>
+			} else {
+				<h2>{ n.Name }</h2>
+			}
+			if n.History {
+				<p>Sudah lewat; jadwal ini hanya catatan.</p>
+			} else if n.Draft {
+				<p>Draf. Belum dikirim ke musyrif.</p>
+			} else {
+				<p>Sudah terbit. Perubahan dicatat dan dikabarkan ke musyrif.</p>
+			}
+		</div>
+		<div class="note-body">
+			<p class="note-quote">{ n.Reason }</p>
+			if !n.Gap && n.Count != "" {
+				<div class="facts">
+					<div><span class="eyebrow">Piket 30 hari</span><strong>{ n.Count }</strong></div>
+					<div><span class="eyebrow">Terakhir piket</span><strong>{ n.Last }</strong></div>
+				</div>
+			}
+			if len(n.Excluded) > 0 {
+				<div>
+					<span class="eyebrow">Tidak ikut dipilih</span>
+					<ul class="excluded">
+						for _, e := range n.Excluded {
+							<li>{ e.Name }<span>{ e.Why }</span></li>
+						}
+					</ul>
+				</div>
+			}
+			if n.Error != "" {
+				<div class="conflict">
+					@IconC("circle-x", "i-sm")
+					<span>{ n.Error }</span>
+				</div>
+			}
+			if len(n.Conflicts) > 0 {
+				<div class="conflicts">
+					for _, c := range n.Conflicts {
+						<div class="conflict warn">
+							@IconC("triangle-alert", "i-sm")
+							<span>{ c }</span>
+						</div>
+					}
+				</div>
+			}
+			if n.Borrow != nil && !n.History {
+				<form hx-post="/app/piket/tukar" hx-target="#note" hx-swap="outerHTML" class="decision">
+					<input type="hidden" name="cell" value={ n.ID }/>
+					<input type="hidden" name="santri" value={ n.Borrow.SantriID }/>
+					<input type="hidden" name="kind" value="borrow_from_room"/>
+					<button class="btn" type="submit">
+						@Icon("arrow-left-right")
+						Pinjam { n.Borrow.Name } dari { n.BorrowRoom }
+					</button>
+				</form>
+			}
+			if len(n.Candidates) > 0 && !n.History {
+				<div>
+					<span class="eyebrow">Ganti petugas</span>
+					<ul class="rows" style="margin-top:6px">
+						for _, c := range n.Candidates {
+							<li style="min-height:48px;padding:6px 0">
+								<div class="row-main">
+									<b>{ c.Name }</b>
+									<small>{ c.Count } · { c.Last }</small>
+								</div>
+								if c.Current {
+									<span class="muted" style="font-size:13px">bertugas</span>
+								} else if c.Eligible {
+									<form hx-post="/app/piket/tukar" hx-target="#note" hx-swap="outerHTML">
+										<input type="hidden" name="cell" value={ n.ID }/>
+										<input type="hidden" name="santri" value={ c.SantriID }/>
+										<input type="hidden" name="kind" value="manual"/>
+										<button class="btn ghost" type="submit" style="min-height:34px;padding:5px 10px">Pilih</button>
+									</form>
+								} else {
+									<span class="muted" style="font-size:13px">{ c.Why }</span>
+								}
+							</li>
+						}
+					</ul>
+				</div>
+			}
+			if len(n.Changes) > 0 {
+				<div>
+					<span class="eyebrow">Riwayat perubahan</span>
+					<ul class="excluded">
+						for _, c := range n.Changes {
+							<li>{ c }</li>
+						}
+					</ul>
+				</div>
+			}
+		</div>
+	</aside>
+}
+
+templ NoteEmpty() {
+	<aside class="note" id="note">
+		<div class="note-head">
+			<span class="eyebrow">Alasan</span>
+			<h2>Pilih satu nama</h2>
+		</div>
+		<div class="note-body">
+			<p class="muted">Setiap sel menyimpan fakta yang dipakai mesin: jumlah piket, jeda sejak piket terakhir, dan siapa yang tidak ikut dipilih.</p>
+		</div>
+	</aside>
+}

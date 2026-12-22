@@ -29,3 +29,6 @@ coverage/
 .DS_Store
 Thumbs.db
 *.log
+
+# dev tools
+tools/node_modules/

@@ -10,7 +10,6 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const campusCounts = `-- name: CampusCounts :many
@@ -192,7 +191,7 @@ type ListConditionsRow struct {
 	ToDate      time.Time
 	Note        string
 	RecordedBy  *uuid.UUID
-	CreatedAt   pgtype.Timestamptz
+	CreatedAt   time.Time
 	SantriName  string
 }
 
@@ -288,9 +287,9 @@ type ListRoomsRow struct {
 	Capacity    int32
 	MusyrifID   *uuid.UUID
 	SortOrder   int32
-	CreatedAt   pgtype.Timestamptz
-	UpdatedAt   pgtype.Timestamptz
-	ArchivedAt  pgtype.Timestamptz
+	CreatedAt   time.Time
+	UpdatedAt   time.Time
+	ArchivedAt  *time.Time
 	MusyrifName string
 	Residents   int64
 }
@@ -483,9 +482,9 @@ type SantriRow struct {
 	ClassLevel  string
 	PhotoUrl    *string
 	Status      SantriStatus
-	CreatedAt   pgtype.Timestamptz
-	UpdatedAt   pgtype.Timestamptz
-	ArchivedAt  pgtype.Timestamptz
+	CreatedAt   time.Time
+	UpdatedAt   time.Time
+	ArchivedAt  *time.Time
 	RoomID      uuid.UUID
 	RoomName    string
 	State       string

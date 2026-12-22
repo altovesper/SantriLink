@@ -170,7 +170,7 @@ func (l *loader) roster(org uuid.UUID, d Data) {
 		roster, org, Today.Time(), Today.AddDays(13).Time(), duty.EngineVersion, l.id.of("fauzan"), Now.Add(-26*time.Hour))
 	rows := [][]any{}
 	for _, a := range plan.Assignments {
-		facts, _ := json.Marshal(a.Facts)
+		facts, _ := json.Marshal(l.facts(a.Facts))
 		var who any
 		status := "planned"
 		if a.Gap() {
@@ -311,4 +311,19 @@ func readAt(at time.Time) *time.Time {
 		return &r
 	}
 	return nil
+}
+
+// facts swaps seed keys for database ids inside stored reason facts.
+func (l *loader) facts(f duty.Facts) duty.Facts {
+	for i, id := range f.TiedWith {
+		f.TiedWith[i] = l.id.of(id).String()
+	}
+	for i, e := range f.Excluded {
+		f.Excluded[i].SantriID = l.id.of(e.SantriID).String()
+	}
+	if f.BorrowRoomID != "" {
+		f.BorrowRoomID = l.id.of(f.BorrowRoomID).String()
+		f.BorrowSantriID = l.id.of(f.BorrowSantriID).String()
+	}
+	return f
 }
