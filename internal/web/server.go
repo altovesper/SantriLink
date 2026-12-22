@@ -72,7 +72,6 @@ func (s *Server) Routes() http.Handler {
 	mux.Handle("POST /app/piket/tukar", staff(s.rosterSwap))
 	mux.Handle("POST /app/piket/terbitkan", staff(s.rosterPublish))
 	mux.Handle("GET /app/izin", staff(s.leaves))
-	mux.Handle("GET /app/izin/{id}", staff(s.leaveDetail))
 	mux.Handle("POST /app/izin/{id}/{action}", staff(s.leaveDecide))
 	mux.Handle("GET /app/santri", staff(s.santriList))
 	mux.Handle("GET /app/laporan", staff(s.report))

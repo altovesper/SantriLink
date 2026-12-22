@@ -1,0 +1,204 @@
+package templates
+
+type Tab struct {
+	Key, Label, Href string
+	Count            int
+	Active           bool
+}
+
+type LeaveListRow struct {
+	ID, Name, Room, Type, Range, Status, Tone, Sub string
+	Selected                                       bool
+	Href                                           string
+}
+
+type Event struct {
+	Label, Who, When, Note string
+	Done                   bool
+}
+
+type LeaveView struct {
+	ID, Name, NIS, Room, Type, Status, Tone, StatusNote string
+	Depart, Due, Length, Destination, Pickup, Reason    string
+	SubmittedBy                                         string
+	Events                                              []Event
+	CanApprove                                          bool
+	ApproveLabel                                        string
+	CanReject                                           bool
+	Blocked                                             string
+	QR                                                  string
+	PassValid                                           string
+	PassToken                                           string
+	Error                                               string
+}
+
+type Leaves struct {
+	Shell  Shell
+	Tabs   []Tab
+	Rows   []LeaveListRow
+	Page   Page
+	Detail *LeaveView
+	Flash  string
+	Empty  string
+}
+
+templ LeavesPage(d Leaves) {
+	@App(d.Shell) {
+		<div class="head">
+			<div>
+				<span class="eyebrow">Izin keluar dan pulang</span>
+				<h1>Siapa keluar, kapan kembali.</h1>
+				<p class="lead">Izin yang disetujui menjadi surat izin QR bertanda tangan. Petugas gerbang memindainya saat santri keluar dan kembali, juga ketika sinyal hilang.</p>
+			</div>
+		</div>
+		if d.Flash != "" {
+			<div class="toast" role="status" data-autohide>
+				@IconC("circle-check", "i-sm")
+				{ d.Flash }
+			</div>
+		}
+		<div class="leave-wrap">
+			<section class="panel">
+				<nav class="tabs" aria-label="Status izin">
+					for _, t := range d.Tabs {
+						<a
+							href={ templ.SafeURL(t.Href) }
+							if t.Active {
+								aria-current="page"
+							}
+						>{ t.Label }<span>{ itoa(t.Count) }</span></a>
+					}
+				</nav>
+				if len(d.Rows) == 0 {
+					<div class="rows-empty" style="min-height:340px">
+						@Icon("clipboard-check")
+						<div><b>{ d.Empty }</b>Izin baru dari wali muncul di tab Menunggu.</div>
+					</div>
+				} else {
+					<ul class="rows" style="min-height:340px">
+						for _, r := range d.Rows {
+							<li class={ "leave-row", templ.KV("is-sel", r.Selected) } style="padding:0">
+								<a class="row link" href={ templ.SafeURL(r.Href) } style="flex:1;border:0">
+									<span class="avatar">{ initials(r.Name) }</span>
+									<span class="row-main">
+										<b>{ r.Name }</b>
+										<small>{ r.Type } · { r.Room } · { r.Range }</small>
+									</span>
+									<span class="row-end">
+										<b class={ "t-" + r.Tone }>{ r.Status }</b>
+										<span class="muted">{ r.Sub }</span>
+									</span>
+								</a>
+							</li>
+						}
+					</ul>
+				}
+				<div class="panel-foot">
+					@Pager(d.Page)
+				</div>
+			</section>
+			if d.Detail != nil {
+				@LeaveDetail(*d.Detail)
+			} else {
+				<aside class="note" id="detail">
+					<div class="note-head">
+						<span class="eyebrow">Rincian</span>
+						<h2>Pilih satu izin</h2>
+					</div>
+					<div class="note-body"><p class="muted">Rincian, garis waktu persetujuan, dan surat izin QR tampil di sini.</p></div>
+				</aside>
+			}
+		</div>
+	}
+}
+
+templ LeaveDetail(v LeaveView) {
+	<aside class="note" id="detail" aria-live="polite">
+		<div class="note-head">
+			<span class="eyebrow">{ v.Type } · NIS { v.NIS }</span>
+			<h2>{ v.Name }</h2>
+			<p><span class={ "status-line t-" + v.Tone }>{ v.Status }</span> · { v.StatusNote }</p>
+		</div>
+		<div class="note-body">
+			<div class="facts">
+				<div><span class="eyebrow">Keluar</span><strong style="font-size:17px">{ v.Depart }</strong></div>
+				<div><span class="eyebrow">Kembali paling lambat</span><strong style="font-size:17px">{ v.Due }</strong></div>
+			</div>
+			<dl style="margin:0;display:grid;grid-template-columns:110px 1fr;gap:6px 12px;font-size:14px">
+				<dt class="muted">Lama</dt><dd style="margin:0">{ v.Length }</dd>
+				<dt class="muted">Tujuan</dt><dd style="margin:0">{ v.Destination }</dd>
+				<dt class="muted">Penjemput</dt><dd style="margin:0">{ v.Pickup }</dd>
+				<dt class="muted">Alasan</dt><dd style="margin:0">{ v.Reason }</dd>
+				<dt class="muted">Kamar</dt><dd style="margin:0">{ v.Room }</dd>
+			</dl>
+			if v.Error != "" {
+				<div class="conflict">
+					@IconC("circle-x", "i-sm")
+					<span>{ v.Error }</span>
+				</div>
+			}
+			if v.CanApprove || v.CanReject {
+				<form class="decision" hx-post={ "/app/izin/" + v.ID + "/putuskan" } hx-target="#detail" hx-swap="outerHTML">
+					<div class="field">
+						<label for="note">Catatan untuk wali (boleh kosong)</label>
+						<textarea class="input" id="note" name="note" rows="2" placeholder="Misalnya: jemput di pos gerbang"></textarea>
+					</div>
+					<div class="two">
+						if v.CanReject {
+							<button class="btn danger" type="submit" name="action" value="tolak">
+								@Icon("x")
+								Tolak
+							</button>
+						}
+						if v.CanApprove {
+							<button class="btn" type="submit" name="action" value="setujui">
+								@Icon("check")
+								{ v.ApproveLabel }
+							</button>
+						}
+					</div>
+				</form>
+			} else if v.Blocked != "" {
+				<p class="muted" style="font-size:13.5px">{ v.Blocked }</p>
+			}
+			if v.QR != "" {
+				<div class="ticket">
+					<div class="ticket-top">
+						<span class="eyebrow">Surat izin</span>
+						<b style="display:block;margin-top:4px">{ v.Name }</b>
+						<small class="muted">{ v.PassValid }</small>
+					</div>
+					<div class="ticket-cut"></div>
+					<div class="ticket-qr">
+						@templ.Raw(v.QR)
+						<span class="mono">Ed25519 · diverifikasi di gerbang tanpa sinyal</span>
+					</div>
+				</div>
+			}
+			<div>
+				<span class="eyebrow">Garis waktu</span>
+				<ol class="timeline" style="margin-top:8px">
+					for _, e := range v.Events {
+						<li class={ templ.KV("done", e.Done) }>
+							<span class="dotmark">
+								if e.Done {
+									@Icon("check")
+								}
+							</span>
+							<span>
+								<b style="font-weight:600">{ e.Label }</b>
+								if e.Who != "" {
+									<span class="muted"> · { e.Who }</span>
+								}
+								if e.Note != "" {
+									<small style="display:block" class="muted">“{ e.Note }”</small>
+								}
+							</span>
+							<time>{ e.When }</time>
+						</li>
+					}
+				</ol>
+			</div>
+		</div>
+	</aside>
+}

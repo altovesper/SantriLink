@@ -4,9 +4,6 @@ import "net/http"
 
 func notYet(w http.ResponseWriter, r *http.Request) { http.Error(w, "belum dibuat", 501) }
 
-func (s *Server) leaves(w http.ResponseWriter, r *http.Request)        { notYet(w, r) }
-func (s *Server) leaveDetail(w http.ResponseWriter, r *http.Request)   { notYet(w, r) }
-func (s *Server) leaveDecide(w http.ResponseWriter, r *http.Request)   { notYet(w, r) }
 func (s *Server) santriList(w http.ResponseWriter, r *http.Request)    { notYet(w, r) }
 func (s *Server) report(w http.ResponseWriter, r *http.Request)        { notYet(w, r) }
 func (s *Server) guide(w http.ResponseWriter, r *http.Request)         { notYet(w, r) }

@@ -82,7 +82,7 @@ func (q *Queries) ChildLeaves(ctx context.Context, arg ChildLeavesParams) ([]Chi
 
 const countLeaves = `-- name: CountLeaves :one
 select count(*) from leave_requests lr
-where (cardinality($1::text[]) = 0 or lr.status::text = any($1::text[]))
+where (coalesce(cardinality($1::text[]), 0) = 0 or lr.status::text = any($1::text[]))
 `
 
 func (q *Queries) CountLeaves(ctx context.Context, statuses []string) (int64, error) {
@@ -245,21 +245,24 @@ func (q *Queries) InsertNotification(ctx context.Context, arg InsertNotification
 	return err
 }
 
-const insertPass = `-- name: InsertPass :one
-insert into leave_passes (pesantren_id, leave_request_id, token, valid_from, valid_until)
-values (app_pesantren(), $1, $2, $3, $4)
+const insertPassWithID = `-- name: InsertPassWithID :one
+insert into leave_passes (id, pesantren_id, leave_request_id, token, valid_from, valid_until)
+values ($1, app_pesantren(), $2, $3, $4, $5)
 returning id, pesantren_id, leave_request_id, token, valid_from, valid_until, revoked_at, created_at
 `
 
-type InsertPassParams struct {
+type InsertPassWithIDParams struct {
+	ID             uuid.UUID
 	LeaveRequestID uuid.UUID
 	Token          string
 	ValidFrom      time.Time
 	ValidUntil     time.Time
 }
 
-func (q *Queries) InsertPass(ctx context.Context, arg InsertPassParams) (LeavePass, error) {
-	row := q.db.QueryRow(ctx, insertPass,
+// The id is made before signing, because the token carries it.
+func (q *Queries) InsertPassWithID(ctx context.Context, arg InsertPassWithIDParams) (LeavePass, error) {
+	row := q.db.QueryRow(ctx, insertPassWithID,
+		arg.ID,
 		arg.LeaveRequestID,
 		arg.Token,
 		arg.ValidFrom,
@@ -593,7 +596,7 @@ join room_assignments ra on ra.santri_id = s.id and ra.to_date is null
 join rooms r on r.id = ra.room_id
 join leave_types t on t.id = lr.leave_type_id
 join users u on u.id = lr.submitted_by
-where (cardinality($1::text[]) = 0 or lr.status::text = any($1::text[]))
+where (coalesce(cardinality($1::text[]), 0) = 0 or lr.status::text = any($1::text[]))
 order by
   case when lr.status = 'out' and lr.return_due_at < app_now() then 0
        when lr.status in ('submitted', 'in_review') then 1 else 2 end,

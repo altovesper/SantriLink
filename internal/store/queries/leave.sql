@@ -9,7 +9,7 @@ from leave_types t left join approval_rules ar on ar.leave_type_id = t.id where 
 
 -- name: CountLeaves :one
 select count(*) from leave_requests lr
-where (cardinality(@statuses::text[]) = 0 or lr.status::text = any(@statuses::text[]));
+where (coalesce(cardinality(@statuses::text[]), 0) = 0 or lr.status::text = any(@statuses::text[]));
 
 -- name: ListLeaves :many
 select lr.*, s.name as santri_name, s.nis, r.name as room_name, t.name as type_name,
@@ -20,7 +20,7 @@ join room_assignments ra on ra.santri_id = s.id and ra.to_date is null
 join rooms r on r.id = ra.room_id
 join leave_types t on t.id = lr.leave_type_id
 join users u on u.id = lr.submitted_by
-where (cardinality(@statuses::text[]) = 0 or lr.status::text = any(@statuses::text[]))
+where (coalesce(cardinality(@statuses::text[]), 0) = 0 or lr.status::text = any(@statuses::text[]))
 order by
   case when lr.status = 'out' and lr.return_due_at < app_now() then 0
        when lr.status in ('submitted', 'in_review') then 1 else 2 end,
@@ -71,9 +71,10 @@ where e.leave_request_id = @leave_request_id order by e.at;
 insert into leave_approvals (pesantren_id, leave_request_id, approver_id, level, decision, note, at)
 values (app_pesantren(), @leave_request_id, app_user(), @level, @decision, @note, @at);
 
--- name: InsertPass :one
-insert into leave_passes (pesantren_id, leave_request_id, token, valid_from, valid_until)
-values (app_pesantren(), @leave_request_id, @token, @valid_from, @valid_until)
+-- name: InsertPassWithID :one
+-- The id is made before signing, because the token carries it.
+insert into leave_passes (id, pesantren_id, leave_request_id, token, valid_from, valid_until)
+values (@id, app_pesantren(), @leave_request_id, @token, @valid_from, @valid_until)
 returning *;
 
 -- name: PassForLeave :one
