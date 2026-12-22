@@ -4,6 +4,11 @@ CLAUDE.md
 .claude/
 
 # dependencies and builds
+bin/
+tmp/
+*.exe
+*.test
+*.out
 node_modules/
 .pnpm-store/
 dist/
@@ -21,8 +26,6 @@ coverage/
 !.env.example
 
 # platform
-ios/
-android/
 .DS_Store
 Thumbs.db
 *.log
