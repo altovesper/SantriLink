@@ -1,6 +1,6 @@
 # SantriLink: model data (ERD)
 
-Postgres. Konvensi: kunci UUID v7, buku besar tambah-saja (saldo selalu turunan), status lewat enum dan tabel event, Row-Level Security per organisasi. Multi-pesantren (`pesantren_id`). Santri tidak punya akun; mereka entitas data, bukan pengguna.
+Postgres 19 (juga jalan di 18). Diterjemahkan ke migrasi SQL goose di `migrations/` dan kode Go lewat sqlc (lihat bagian 5). Konvensi: kunci UUID v7, buku besar tambah-saja (saldo selalu turunan), status lewat enum dan tabel event, Row-Level Security per organisasi. Multi-pesantren (`pesantren_id`). Santri tidak punya akun; mereka entitas data, bukan pengguna.
 
 ## 1. Diagram
 
@@ -267,3 +267,21 @@ stateDiagram-v2
 - `on_campus_now`: santri di pondok, sedang izin, terlambat kembali.
 - `duty_fairness(santri_id, month, count, days_since_last)` dan per kamar, untuk grafik keadilan.
 - `monthly_report`: rekap izin, keterlambatan, jumlah piket.
+
+## 5. Pemetaan ke Go (sqlc + pgx)
+
+Diperbarui 22 Des 2026 untuk tumpukan Go. Diagram di atas tetap sumber; migrasi dan kode Go adalah terjemahannya.
+
+| Di ERD | Di Postgres | Di Go (sqlc + pgx v5) |
+|---|---|---|
+| Nama tabel jamak `snake_case` | Sama | Struct tunggal `PascalCase` (`leave_requests` → `LeaveRequest`); sqlc menunggalkan nama otomatis |
+| `uuid id PK` (UUID v7) | `id uuid primary key default uuidv7()` | `uuid.UUID` (google/uuid) lewat override sqlc; id yang dibuat di perangkat (pindai luring) memakai `uuid.NewV7()` |
+| `enum` | `create type ... as enum` | Tipe string Go dengan konstanta (`LeaveStatusApproved`) dibangkitkan sqlc; mesin status di `internal/leave` memakai tipe itu |
+| `timestamptz`, `date` | Sama | `time.Time`; kolom boleh-null (`to_date`, `revoked_at`) menjadi `pgtype.Timestamptz` / `pgtype.Date` |
+| `jsonb` (`reason_facts`, `settings`, `diff`) | Sama | Override sqlc ke struct Go bertipe (mis. `duty.ReasonFacts`) agar alasan piket tidak berupa peta bebas |
+| Tampilan turunan (`on_campus_now`, `duty_fairness`) | `create view` | sqlc membangkitkan struct baris yang sama seperti tabel |
+| RLS per `pesantren_id` | `enable row level security` + kebijakan yang membaca `current_setting('app.pesantren_id')` | Setiap permintaan membuka transaksi, memanggil `set_config('app.pesantren_id', ..., true)` dan `app.user_id`, lalu menjalankan kueri sqlc di dalamnya. Aplikasi tersambung sebagai peran tanpa `BYPASSRLS` |
+
+- Kueri ditulis tangan di `internal/store/queries/*.sql` dan dibangkitkan ke `internal/store/sqlc/`. Tidak ada ORM; setiap kueri terlihat sebagai SQL.
+- Aturan integritas di bagian 3 dijaga di dua tempat: batasan unik dan kebijakan di Postgres, serta mesin murni di Go (`internal/duty`, `internal/leave`). Uji integrasi menjalankan keduanya pada Postgres sungguhan.
+- Token `leave_passes.token` dibuat dan diverifikasi oleh paket `internal/pass` (Ed25519); kunci privat tidak disimpan di basis data maupun di repo.
