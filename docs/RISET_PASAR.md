@@ -24,11 +24,12 @@ Dicari 15 dan 20 Des 2026 lewat pencarian web. Melengkapi `VALIDASI.md`.
 | Dasbor tidak ada | Siapa di pondok, siapa izin, siapa terlambat, siapa piket malam ini |
 
 ### Teknologi yang digunakan
-- **Web:** Next.js 16, React 19.2, TypeScript, Tailwind CSS 4.
-- **Mobile:** Expo SDK 58, Expo Router, react-native-vision-camera (pemindai QR).
-- **Keamanan QR:** token bertanda tangan Ed25519 (WebCrypto), diverifikasi luring di gerbang.
-- **Data:** Postgres + Drizzle, RLS sehingga wali hanya melihat anaknya.
-- **Algoritma:** mesin piket sebagai fungsi murni, uji properti dengan fast-check.
+Diperbarui 22 Des 2026 (sebelumnya TypeScript, Next.js, dan Expo).
+- **Web:** Go (`net/http`), templ, htmx; dasbor diperbarui lewat Server-Sent Events.
+- **Ponsel:** PWA untuk wali dan petugas gerbang, pemindai `BarcodeDetector` dengan cadangan zxing-wasm, antrean luring di IndexedDB.
+- **Keamanan QR:** token bertanda tangan Ed25519, diverifikasi luring di gerbang.
+- **Data:** PostgreSQL + sqlc + pgx, RLS sehingga wali hanya melihat anaknya.
+- **Algoritma:** mesin piket sebagai paket Go murni, uji properti dengan rapid.
 - **Laporan:** halaman siap cetak dengan CSS print.
 
 ## 1. Pembanding
