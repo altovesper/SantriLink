@@ -137,3 +137,34 @@ join room_assignments ra on ra.santri_id = s.id and ra.to_date is null
 join rooms r on r.id = ra.room_id
 where g.direction = 'in' and g.late_minutes > 0 and g.scanned_at >= @since and g.scanned_at < @until
 group by s.id, s.name, r.name order by minutes desc;
+
+-- name: InsertSystemLeaveEvent :exec
+-- Events no person triggered, such as an approval by rule.
+insert into leave_events (pesantren_id, leave_request_id, actor_id, from_status, to_status, note, at)
+values (app_pesantren(), @leave_request_id, null, @from_status, @to_status, @note, @at);
+
+-- name: InsertAutoApproval :exec
+insert into leave_approvals (pesantren_id, leave_request_id, approver_id, level, decision, note, at)
+values (app_pesantren(), @leave_request_id, null, 1, 'auto_approved', 'Aturan otomatis', @at);
+
+-- name: ScanByID :one
+select g.*, lr.status as leave_status
+from gate_scans g join leave_passes p on p.id = g.leave_pass_id
+join leave_requests lr on lr.id = p.leave_request_id
+where g.id = @id;
+
+-- name: ActivePasses :many
+-- What the gate phone needs to work without signal.
+select p.id, p.token, lr.status, lr.return_due_at, s.name as santri_name, s.nis, r.name as room_name
+from leave_passes p join leave_requests lr on lr.id = p.leave_request_id
+join santri s on s.id = lr.santri_id
+join room_assignments ra on ra.santri_id = s.id and ra.to_date is null
+join rooms r on r.id = ra.room_id
+where p.revoked_at is null and lr.status in ('approved', 'out')
+order by lr.return_due_at;
+
+-- name: NotificationsPage :many
+select * from notifications where recipient_id = @recipient_id order by sent_at desc limit @lim offset @off;
+
+-- name: CountNotifications :one
+select count(*) from notifications where recipient_id = @recipient_id;

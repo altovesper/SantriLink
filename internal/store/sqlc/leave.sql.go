@@ -12,6 +12,55 @@ import (
 	"github.com/google/uuid"
 )
 
+const activePasses = `-- name: ActivePasses :many
+select p.id, p.token, lr.status, lr.return_due_at, s.name as santri_name, s.nis, r.name as room_name
+from leave_passes p join leave_requests lr on lr.id = p.leave_request_id
+join santri s on s.id = lr.santri_id
+join room_assignments ra on ra.santri_id = s.id and ra.to_date is null
+join rooms r on r.id = ra.room_id
+where p.revoked_at is null and lr.status in ('approved', 'out')
+order by lr.return_due_at
+`
+
+type ActivePassesRow struct {
+	ID          uuid.UUID
+	Token       string
+	Status      LeaveStatus
+	ReturnDueAt time.Time
+	SantriName  string
+	Nis         string
+	RoomName    string
+}
+
+// What the gate phone needs to work without signal.
+func (q *Queries) ActivePasses(ctx context.Context) ([]ActivePassesRow, error) {
+	rows, err := q.db.Query(ctx, activePasses)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ActivePassesRow
+	for rows.Next() {
+		var i ActivePassesRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.Token,
+			&i.Status,
+			&i.ReturnDueAt,
+			&i.SantriName,
+			&i.Nis,
+			&i.RoomName,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const childLeaves = `-- name: ChildLeaves :many
 select lr.id, lr.pesantren_id, lr.santri_id, lr.leave_type_id, lr.submitted_by, lr.depart_at, lr.return_due_at, lr.destination, lr.reason, lr.pickup_person, lr.status, lr.approvals, lr.created_at, lr.updated_at, t.name as type_name, t.approval_levels
 from leave_requests lr join leave_types t on t.id = lr.leave_type_id
@@ -92,6 +141,17 @@ func (q *Queries) CountLeaves(ctx context.Context, statuses []string) (int64, er
 	return count, err
 }
 
+const countNotifications = `-- name: CountNotifications :one
+select count(*) from notifications where recipient_id = $1
+`
+
+func (q *Queries) CountNotifications(ctx context.Context, recipientID uuid.UUID) (int64, error) {
+	row := q.db.QueryRow(ctx, countNotifications, recipientID)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
 const gates = `-- name: Gates :many
 select id, pesantren_id, name, created_at from gates order by name
 `
@@ -142,6 +202,21 @@ func (q *Queries) InsertApproval(ctx context.Context, arg InsertApprovalParams) 
 		arg.Note,
 		arg.At,
 	)
+	return err
+}
+
+const insertAutoApproval = `-- name: InsertAutoApproval :exec
+insert into leave_approvals (pesantren_id, leave_request_id, approver_id, level, decision, note, at)
+values (app_pesantren(), $1, null, 1, 'auto_approved', 'Aturan otomatis', $2)
+`
+
+type InsertAutoApprovalParams struct {
+	LeaveRequestID uuid.UUID
+	At             time.Time
+}
+
+func (q *Queries) InsertAutoApproval(ctx context.Context, arg InsertAutoApprovalParams) error {
+	_, err := q.db.Exec(ctx, insertAutoApproval, arg.LeaveRequestID, arg.At)
 	return err
 }
 
@@ -312,6 +387,31 @@ func (q *Queries) InsertScan(ctx context.Context, arg InsertScanParams) (int64, 
 		return 0, err
 	}
 	return result.RowsAffected(), nil
+}
+
+const insertSystemLeaveEvent = `-- name: InsertSystemLeaveEvent :exec
+insert into leave_events (pesantren_id, leave_request_id, actor_id, from_status, to_status, note, at)
+values (app_pesantren(), $1, null, $2, $3, $4, $5)
+`
+
+type InsertSystemLeaveEventParams struct {
+	LeaveRequestID uuid.UUID
+	FromStatus     *LeaveStatus
+	ToStatus       LeaveStatus
+	Note           string
+	At             time.Time
+}
+
+// Events no person triggered, such as an approval by rule.
+func (q *Queries) InsertSystemLeaveEvent(ctx context.Context, arg InsertSystemLeaveEventParams) error {
+	_, err := q.db.Exec(ctx, insertSystemLeaveEvent,
+		arg.LeaveRequestID,
+		arg.FromStatus,
+		arg.ToStatus,
+		arg.Note,
+		arg.At,
+	)
+	return err
 }
 
 const lateReturnsBySantri = `-- name: LateReturnsBySantri :many
@@ -745,6 +845,45 @@ func (q *Queries) Notifications(ctx context.Context, arg NotificationsParams) ([
 	return items, nil
 }
 
+const notificationsPage = `-- name: NotificationsPage :many
+select id, pesantren_id, recipient_id, template, payload, channel, sent_at, read_at from notifications where recipient_id = $1 order by sent_at desc limit $3 offset $2
+`
+
+type NotificationsPageParams struct {
+	RecipientID uuid.UUID
+	Off         int32
+	Lim         int32
+}
+
+func (q *Queries) NotificationsPage(ctx context.Context, arg NotificationsPageParams) ([]Notification, error) {
+	rows, err := q.db.Query(ctx, notificationsPage, arg.RecipientID, arg.Off, arg.Lim)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []Notification
+	for rows.Next() {
+		var i Notification
+		if err := rows.Scan(
+			&i.ID,
+			&i.PesantrenID,
+			&i.RecipientID,
+			&i.Template,
+			&i.Payload,
+			&i.Channel,
+			&i.SentAt,
+			&i.ReadAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const passByID = `-- name: PassByID :one
 select p.id, p.pesantren_id, p.leave_request_id, p.token, p.valid_from, p.valid_until, p.revoked_at, p.created_at, lr.santri_id, lr.status, lr.return_due_at, s.name as santri_name, s.nis, r.name as room_name
 from leave_passes p join leave_requests lr on lr.id = p.leave_request_id
@@ -907,6 +1046,46 @@ func (q *Queries) RevokedPasses(ctx context.Context) ([]uuid.UUID, error) {
 		return nil, err
 	}
 	return items, nil
+}
+
+const scanByID = `-- name: ScanByID :one
+select g.id, g.pesantren_id, g.leave_pass_id, g.gate_id, g.scanned_by, g.direction, g.scanned_at, g.late_minutes, g.captured_offline, g.created_at, lr.status as leave_status
+from gate_scans g join leave_passes p on p.id = g.leave_pass_id
+join leave_requests lr on lr.id = p.leave_request_id
+where g.id = $1
+`
+
+type ScanByIDRow struct {
+	ID              uuid.UUID
+	PesantrenID     uuid.UUID
+	LeavePassID     uuid.UUID
+	GateID          uuid.UUID
+	ScannedBy       *uuid.UUID
+	Direction       ScanDirection
+	ScannedAt       time.Time
+	LateMinutes     int32
+	CapturedOffline bool
+	CreatedAt       time.Time
+	LeaveStatus     LeaveStatus
+}
+
+func (q *Queries) ScanByID(ctx context.Context, id uuid.UUID) (ScanByIDRow, error) {
+	row := q.db.QueryRow(ctx, scanByID, id)
+	var i ScanByIDRow
+	err := row.Scan(
+		&i.ID,
+		&i.PesantrenID,
+		&i.LeavePassID,
+		&i.GateID,
+		&i.ScannedBy,
+		&i.Direction,
+		&i.ScannedAt,
+		&i.LateMinutes,
+		&i.CapturedOffline,
+		&i.CreatedAt,
+		&i.LeaveStatus,
+	)
+	return i, err
 }
 
 const scanFor = `-- name: ScanFor :one

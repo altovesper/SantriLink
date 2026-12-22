@@ -77,3 +77,10 @@ func barHeight(n, max int) templ.SafeCSS {
 
 // asset is web.Asset for templates.
 func asset(p string) string { return web.Asset(p) }
+
+func themeColor(dark bool) string {
+	if dark {
+		return "#161A12"
+	}
+	return "#2F3A1C"
+}
