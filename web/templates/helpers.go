@@ -74,3 +74,6 @@ func barHeight(n, max int) templ.SafeCSS {
 	}
 	return templ.SafeCSS("height:" + itoa(pct) + "%")
 }
+
+// asset is web.Asset for templates.
+func asset(p string) string { return web.Asset(p) }

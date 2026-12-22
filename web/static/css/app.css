@@ -439,7 +439,7 @@ td.today .cell:hover { background: rgba(201,150,43,.24); }
 .status-line { font-weight: 600; font-size: 13.5px; }
 
 .timeline { list-style: none; margin: 0; padding: 0; display: grid; }
-.timeline li { display: grid; grid-template-columns: 22px 1fr auto; gap: 10px; padding: 8px 0; position: relative; font-size: 13.5px; }
+.timeline li { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 10px; padding: 8px 0; position: relative; font-size: 13.5px; }
 .timeline li::before { content: ""; position: absolute; left: 10px; top: 26px; bottom: -8px; width: 1px; background: var(--line-strong); }
 .timeline li:last-child::before { display: none; }
 .timeline .dotmark { width: 21px; height: 21px; border-radius: var(--r-sm); border: 1px solid var(--line-strong); display: grid; place-items: center; background: var(--sheet); }
@@ -590,4 +590,18 @@ td.today .cell:hover { background: rgba(201,150,43,.24); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+}
+
+/* Guide and santri list */
+.guide { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: stretch; }
+.guide .panel { display: flex; flex-direction: column; }
+.guide .panel-body p { margin: 0 0 12px; line-height: 1.6; }
+.plain-list { margin: 0; padding: 18px 22px 18px 40px; display: grid; gap: 10px; line-height: 1.5; }
+.filters { display: flex; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+.filters #santri-q { flex: 1; }
+.filters select { width: 220px; }
+@media (max-width: 1100px) { .guide { grid-template-columns: 1fr; } }
+@media print {
+  .no-print, .top, .sub, .foot { display: none !important; }
+  body { background: #fff; }
 }

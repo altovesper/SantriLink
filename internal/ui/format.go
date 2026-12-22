@@ -147,3 +147,9 @@ func honorific(w string) bool {
 	}
 	return false
 }
+
+// Month is "Desember 2026".
+func Month(t time.Time) string {
+	t = t.In(WIB)
+	return fmt.Sprintf("%s %d", longMonths[t.Month()], t.Year())
+}

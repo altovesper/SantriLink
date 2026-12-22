@@ -28,6 +28,7 @@ for (const [to, from] of Object.entries(files)) {
 
 // One icon set (Lucide), only the icons the templates use.
 const icons = [
+  'search-x', 'camera', 'wifi', 'cloud-upload', 'message-circle', 'user-round-check', 'flashlight',
   'layout-dashboard', 'moon-star', 'door-open', 'users', 'book-open', 'file-text', 'settings',
   'search', 'log-out', 'chevron-left', 'chevron-right', 'chevron-down', 'check', 'x', 'clock',
   'triangle-alert', 'arrow-left-right', 'qr-code', 'scan-line', 'bell', 'house', 'user',

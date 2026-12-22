@@ -1,0 +1,213 @@
+package templates
+
+type RoomOption struct {
+	ID, Name string
+	Selected bool
+}
+
+type SantriRow struct {
+	Name, NIS, Class, Room, Guardian, State, Tone, Href string
+}
+
+type SantriList struct {
+	Shell Shell
+	Q     string
+	Rooms []RoomOption
+	Rows  []SantriRow
+	Page  Page
+}
+
+templ SantriPage(d SantriList) {
+	@App(d.Shell) {
+		<div class="head">
+			<div>
+				<span class="eyebrow">Data santri</span>
+				<h1>{ itoa(d.Page.Total) } santri mukim.</h1>
+				<p class="lead">Cari nama atau NIS, saring per kamar. Keadaan diambil dari pindaian gerbang terakhir.</p>
+			</div>
+		</div>
+		<section class="panel">
+			<form class="filters" method="get" action="/app/santri" hx-get="/app/santri" hx-target="body" hx-push-url="true" hx-trigger="input changed delay:250ms from:#santri-q, change from:#santri-room">
+				<label class="sr" for="santri-q">Cari santri</label>
+				<input class="input" id="santri-q" name="q" value={ d.Q } placeholder="Nama atau NIS" autocomplete="off"/>
+				<label class="sr" for="santri-room">Kamar</label>
+				<select class="input" id="santri-room" name="kamar">
+					<option value="">Semua kamar</option>
+					for _, r := range d.Rooms {
+						<option value={ r.ID } selected?={ r.Selected }>{ r.Name }</option>
+					}
+				</select>
+				<noscript><button class="btn" type="submit">Cari</button></noscript>
+			</form>
+			if len(d.Rows) == 0 {
+				<div class="rows-empty" style="min-height:290px">
+					@Icon("search-x")
+					<div><b>Tidak ada santri yang cocok.</b>Periksa ejaan, atau pilih Semua kamar.</div>
+				</div>
+			} else {
+				<table class="table">
+					<thead>
+						<tr><th>Santri</th><th>Kamar</th><th>Kelas</th><th>Wali</th><th class="r">Keadaan</th></tr>
+					</thead>
+					<tbody>
+						for _, r := range d.Rows {
+							<tr>
+								<td><b>{ r.Name }</b><small class="mono">{ r.NIS }</small></td>
+								<td>{ r.Room }</td>
+								<td>{ r.Class }</td>
+								<td>{ r.Guardian }</td>
+								<td class="r">
+									if r.Href != "" {
+										<a class={ "t-" + r.Tone } href={ templ.SafeURL(r.Href) }><b>{ r.State }</b></a>
+									} else {
+										<b class={ "t-" + r.Tone }>{ r.State }</b>
+									}
+								</td>
+							</tr>
+						}
+					</tbody>
+				</table>
+			}
+			<div class="panel-foot">
+				@Pager(d.Page)
+			</div>
+		</section>
+	}
+}
+
+type ReportFig struct{ Label, Value, Note string }
+
+type ReportLate struct{ Name, Room, Times, Minutes string }
+
+type ReportFair struct{ Room, Range, Spread string }
+
+type Report struct {
+	Shell     Shell
+	Month     string
+	Printed   string
+	Pesantren string
+	Figs      []ReportFig
+	Late      []ReportLate
+	Fair      []ReportFair
+	Prev      string
+	Next      string
+}
+
+templ ReportPage(d Report) {
+	@App(d.Shell) {
+		<div class="head no-print">
+			<div>
+				<span class="eyebrow">Laporan bulanan</span>
+				<h1>Untuk rapat pengurus dan pengasuh.</h1>
+				<p class="lead">Satu halaman, siap dicetak. Angka dihitung dari izin, pindaian gerbang, dan jadwal piket yang terbit.</p>
+			</div>
+			<div style="display:flex;gap:8px">
+				if d.Prev != "" {
+					<a class="btn ghost" href={ templ.SafeURL(d.Prev) }>
+						@Icon("chevron-left")
+						Bulan lalu
+					</a>
+				}
+				<button class="btn" type="button" onclick="window.print()">
+					@Icon("printer")
+					Cetak
+				</button>
+			</div>
+		</div>
+		<article class="report">
+			<div class="report-meta">
+				<div>
+					<span class="eyebrow">{ d.Pesantren }</span>
+					<h1>Laporan { d.Month }</h1>
+				</div>
+				<div class="muted" style="text-align:right;font-size:13px">Dicetak { d.Printed }<br/>SantriLink</div>
+			</div>
+			<div class="report-figs">
+				for _, f := range d.Figs {
+					<div>
+						<span class="eyebrow">{ f.Label }</span>
+						<strong class="num">{ f.Value }</strong>
+						<small class="muted">{ f.Note }</small>
+					</div>
+				}
+			</div>
+			<h2>Terlambat kembali</h2>
+			if len(d.Late) == 0 {
+				<p class="muted">Tidak ada santri yang terlambat kembali bulan ini.</p>
+			} else {
+				<table class="table">
+					<thead><tr><th>Santri</th><th>Kamar</th><th class="r">Kali</th><th class="r">Total terlambat</th></tr></thead>
+					<tbody>
+						for _, l := range d.Late {
+							<tr><td><b>{ l.Name }</b></td><td>{ l.Room }</td><td class="r num">{ l.Times }</td><td class="r num">{ l.Minutes }</td></tr>
+						}
+					</tbody>
+				</table>
+			}
+			<h2>Keadilan piket per kamar</h2>
+			<table class="table">
+				<thead><tr><th>Kamar</th><th class="r">Piket per orang</th><th class="r">Selisih</th></tr></thead>
+				<tbody>
+					for _, f := range d.Fair {
+						<tr><td>{ f.Room }</td><td class="r num">{ f.Range }</td><td class="r num">{ f.Spread }</td></tr>
+					}
+				</tbody>
+			</table>
+			<p class="muted" style="font-size:13px;margin-top:18px">Selisih 0 atau 1 berarti beban piket di kamar itu sudah merata. Mesin piket memilih yang paling sedikit bertugas, lalu yang paling lama tidak bertugas.</p>
+		</article>
+	}
+}
+
+templ GuidePage(s Shell) {
+	@App(s) {
+		<div class="head">
+			<div>
+				<span class="eyebrow">Panduan</span>
+				<h1>Apa yang dilakukan SantriLink.</h1>
+				<p class="lead">SantriLink mengurus tiga hal yang paling sering membuat pengurus pondok kewalahan: izin keluar, gerbang, dan piket malam. Wali santri melihat kabar anaknya tanpa harus menelepon.</p>
+			</div>
+		</div>
+		<div class="guide">
+			<section class="panel">
+				<div class="panel-head"><h2>Siapa memakai apa</h2></div>
+				<table class="table">
+					<thead><tr><th>Peran</th><th>Permukaan</th><th>Tugas utama</th></tr></thead>
+					<tbody>
+						<tr><td><b>Pengurus</b><small>Ustadz Fauzan</small></td><td>Web, di meja kantor</td><td>Menyusun piket, memutuskan izin, membaca laporan</td></tr>
+						<tr><td><b>Pengasuh</b><small>KH. Abdullah Faqih</small></td><td>Web</td><td>Persetujuan tingkat kedua untuk izin pulang</td></tr>
+						<tr><td><b>Musyrif</b><small>Ustadz Hamid</small></td><td>Web</td><td>Persetujuan tingkat pertama, memantau kamar</td></tr>
+						<tr><td><b>Wali santri</b><small>Ibu Aminah</small></td><td>Ponsel (PWA)</td><td>Mengajukan izin, menyimpan surat izin QR, menerima kabar</td></tr>
+						<tr><td><b>Petugas gerbang</b><small>Pak Ujang</small></td><td>Ponsel (PWA), bisa tanpa sinyal</td><td>Memindai surat izin saat santri keluar dan kembali</td></tr>
+					</tbody>
+				</table>
+			</section>
+			<section class="panel">
+				<div class="panel-head"><h2>Satu izin, dari awal sampai akhir</h2></div>
+				<ol class="timeline" style="padding:18px 22px">
+					<li class="done"><span class="dotmark"></span><span><b>Wali mengajukan</b> dari ponsel: jenis izin, jam keluar, penjemput.</span><time>Wali</time></li>
+					<li class="done"><span class="dotmark"></span><span><b>Musyrif atau pengurus menyetujui.</b> Izin pulang butuh persetujuan pengasuh juga. Izin berobat sampai 4 jam langsung disetujui.</span><time>Web</time></li>
+					<li class="done"><span class="dotmark"></span><span><b>Surat izin QR terbit</b>, ditandatangani Ed25519, dan muncul di ponsel wali.</span><time>Server</time></li>
+					<li class="done"><span class="dotmark"></span><span><b>Gerbang memindai saat keluar dan kembali.</b> Tanda tangan diperiksa di ponsel, jadi tetap jalan tanpa sinyal; antrean dikirim saat sinyal kembali.</span><time>Gerbang</time></li>
+					<li class="done"><span class="dotmark"></span><span><b>Dasbor dan wali dikabari seketika.</b> Yang lewat batas kembali tampil sebagai terlambat.</span><time>Semua</time></li>
+				</ol>
+			</section>
+			<section class="panel">
+				<div class="panel-head"><h2>Piket malam yang bisa dijelaskan</h2></div>
+				<div class="panel-body">
+					<p>Setiap malam tiap kamar butuh satu santri piket. Mesin memilih santri dengan piket paling sedikit dalam 30 hari, lalu yang paling lama tidak piket, dan tidak pernah memilih santri yang sedang izin, sakit, atau piket semalam. Setiap pilihan menyimpan alasannya, jadi ketika santri bertanya "kenapa saya lagi?", pengurus bisa menjawab dengan angka.</p>
+					<p class="muted">Jika satu kamar kosong malam itu, mesin menandai celah dan menyarankan meminjam santri dari kamar yang paling longgar.</p>
+				</div>
+			</section>
+			<section class="panel">
+				<div class="panel-head"><h2>Belum ada di demo ini</h2></div>
+				<ul class="panel-body plain-list">
+					<li>Pesan WhatsApp sungguhan. Kabar untuk wali hanya disimpan sebagai pratinjau di aplikasi.</li>
+					<li>Pembayaran syahriyah dan tabungan santri.</li>
+					<li>Nilai, hafalan, dan rapor.</li>
+					<li>Pengaturan pondok (jenis izin, aturan persetujuan) lewat layar; saat ini diisi dari seed.</li>
+					<li>Masuk dengan kata sandi. Demo memakai pilihan persona di halaman Masuk.</li>
+				</ul>
+			</section>
+		</div>
+	}
+}
