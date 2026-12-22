@@ -1,0 +1,10 @@
+* text=auto eol=lf
+*.png binary
+*.webp binary
+*.woff2 binary
+
+# Generated code and vendored assets do not count toward the repo language.
+internal/store/sqlc/** linguist-generated=true
+*_templ.go linguist-generated=true
+web/static/vendor/** linguist-vendored=true
+web/static/fonts/** linguist-vendored=true
