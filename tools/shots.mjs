@@ -16,6 +16,8 @@ const shots = [
   ['laporan', 'fauzan', '/app/laporan', web, 1],
   ['santri', 'fauzan', '/app/santri', web, 1],
   ['panduan', 'fauzan', '/app/panduan', web, 1],
+  ['dasbor-ponsel', 'fauzan', '/app', phone, 2],
+  ['piket-ponsel', 'fauzan', '/app/piket', phone, 2],
   ['wali', 'aminah', '/wali', phone, 2],
   ['wali-ajukan', 'aminah', '/wali/izin/baru', phone, 2],
   ['gerbang', 'ujang', '/gerbang', phone, 2],
@@ -43,8 +45,9 @@ for (const [name, login, path, viewport, scale] of shots) {
   await page.goto(base + path, { waitUntil: 'networkidle' });
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(300);
-  // Landing images on the site; full pages for the docs.
-  if (!name.startsWith('landing')) {
+  // Landing images on the site; full pages for the docs. Phone views of
+  // the desk app are for the docs only.
+  if (!name.startsWith('landing') && !name.endsWith('-ponsel')) {
     await page.screenshot({ path: `${outApp}/${name}.jpg`, type: 'jpeg', quality: 82 });
   }
   await page.screenshot({ path: `${outDocs}/${name}.png`, fullPage: name.startsWith('landing') || name === 'laporan' });
