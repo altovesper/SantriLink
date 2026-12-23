@@ -27,6 +27,7 @@ erDiagram
     leave_types ||--o{ leave_requests : typed
     users ||--o{ leave_requests : submits
     leave_requests ||--o{ leave_approvals : reviewed_in
+    leave_requests ||--o{ leave_events : logs
     leave_requests ||--o| leave_passes : issues
     leave_passes ||--o{ gate_scans : scanned
     gates ||--o{ gate_scans : at
@@ -146,6 +147,16 @@ erDiagram
         text note
         timestamptz at
     }
+    leave_events {
+        uuid id PK
+        uuid pesantren_id FK
+        uuid leave_request_id FK
+        uuid actor_id FK
+        enum from_status
+        enum to_status
+        text note
+        timestamptz at
+    }
     leave_passes {
         uuid id PK
         uuid leave_request_id UK
@@ -209,7 +220,7 @@ erDiagram
     roll_call_marks {
         uuid roll_call_id FK
         uuid santri_id FK
-        enum mark "present, on_leave, sick, missing"
+        enum mark "mark_kind: present, on_leave, sick, missing"
     }
     notifications {
         uuid id PK

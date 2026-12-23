@@ -91,7 +91,7 @@ Sapaan **Anda**, nada sopan, hangat, jelas. Istilah pesantren dipakai apa adanya
 | `olive` | `#4F5D2F` | Aksen utama, header, tombol |
 | `gold` | `#C9962B` | Sorotan: piket malam ini, penanda terpilih |
 | `night` | `#1F2A44` | Mode malam layar gerbang dan apel |
-| `ok` / `late` / `no` | `#2F7D4F` / `#C77B12` / `#B3392F` | Di pondok / terlambat / ditolak |
+| `ok` / `late` / `no` | `#2F7D4F` / `#A86206` / `#B3392F` | Di pondok / terlambat / ditolak |
 | `muted` | `#66705E` | Teks pendukung |
 
 - **Huruf:** Fraunces (judul, angka dasbor), Hanken Grotesk (isi), IBM Plex Mono (NIS, kode), Noto Naskh Arabic (nama Arab bila ada).
