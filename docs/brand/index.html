@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Identitas SantriLink</title>
+<style>
+  @font-face { font-family: "Fraunces"; src: url("../../web/static/vendor/fonts/fraunces.woff2") format("woff2"); font-weight: 100 900; }
+  @font-face { font-family: "Hanken Grotesk"; src: url("../../web/static/vendor/fonts/hanken-400.woff2") format("woff2"); font-weight: 400; }
+  @font-face { font-family: "Hanken Grotesk"; src: url("../../web/static/vendor/fonts/hanken-600.woff2") format("woff2"); font-weight: 600; }
+  @font-face { font-family: "IBM Plex Mono"; src: url("../../web/static/vendor/fonts/plex-mono-400.woff2") format("woff2"); font-weight: 400; }
+  :root { --ink: #1E2418; --paper: #F4EFE3; --sheet: #FFFCF5; --olive: #4F5D2F; --olive-deep: #2F3A1C; --canopy: #2B351B; --gold: #C9962B; --line: rgba(30,36,24,.14); }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 400 15px/1.55 "Hanken Grotesk", system-ui, sans-serif; }
+  h1, h2 { font-family: "Fraunces", Georgia, serif; font-weight: 600; margin: 0; letter-spacing: -0.01em; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 32px; }
+  .canopy { position: relative; color: var(--paper); padding: 56px 0 64px; margin-bottom: 30px;
+    background: linear-gradient(to bottom, rgba(43,53,27,.35), var(--canopy) 92%), url("../../web/static/ornament/lattice-gold.svg") center top / 56px 56px, var(--canopy); }
+  .canopy .arc { position: absolute; left: 0; top: 100%; display: block; }
+  .canopy img { height: 52px; display: block; }
+  .canopy p { max-width: 60ch; margin: 22px 0 0; color: rgba(244,239,227,.82); font-size: 17px; }
+  section { padding: 40px 0; border-bottom: 1px solid var(--line); }
+  section h2 { font-size: 24px; margin-bottom: 18px; }
+  .grid { display: grid; gap: 16px; }
+  .g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .g6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .tile { border: 1px solid var(--line); border-radius: 4px; background: var(--sheet); padding: 28px; display: grid; place-items: center; min-height: 160px; }
+  .tile.dark { background: var(--canopy); border-color: var(--canopy); }
+  .tile img { max-width: 100%; }
+  .cap { font-size: 13px; color: #66705E; margin-top: 8px; }
+  .why { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 28px; align-items: center; }
+  .why p { margin: 0 0 10px; max-width: 64ch; }
+  .sw { border-radius: 4px; overflow: hidden; border: 1px solid var(--line); background: var(--sheet); }
+  .sw i { display: block; height: 76px; }
+  .sw b { display: block; padding: 10px 12px 0; font-weight: 600; font-size: 14px; }
+  .sw code { display: block; padding: 0 12px 10px; font: 12px "IBM Plex Mono", monospace; color: #66705E; }
+  .type div { padding: 18px 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 20px; align-items: baseline; }
+  .type small { color: #66705E; font-size: 13px; }
+  .status { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .status div { background: var(--sheet); border: 1px solid var(--line); border-left: 3px solid; border-radius: 4px; padding: 14px 16px; }
+  .status b { display: block; font-size: 16px; }
+  .status span { font-size: 13px; color: #66705E; }
+  .arcade { height: 120px; border-radius: 4px; position: relative; overflow: hidden; background: var(--paper); border: 1px solid var(--line); }
+  .arcade::before { content: ""; position: absolute; inset: 0 0 30px; background: url("../../web/static/ornament/lattice-gold.svg") center top / 56px 56px, var(--canopy); }
+  .arcade .arc { position: absolute; left: 0; bottom: 0; display: block; }
+  ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+  footer { padding: 28px 0 48px; color: #66705E; font-size: 13px; }
+</style>
+</head>
+<body>
+  <header class="canopy">
+    <div class="wrap">
+      <img src="santrilink-lockup-reverse.svg" alt="SantriLink">
+      <p>Kepengurusan pondok yang tenang. Identitas ini dipakai sama persis di web pengurus, PWA wali, PWA gerbang, dan landing.</p>
+    </div>
+    <svg class="arc" width="100%" height="30" aria-hidden="true"><defs><pattern id="ARC" width="64" height="30" patternUnits="userSpaceOnUse" x="50%"><path fill="#2B351B" d="M0 0h64v30h-3V18C61 10 42 8 32 0 22 8 3 10 3 18v12H0z"/><path fill="none" stroke="#C9962B" stroke-opacity=".75" stroke-width="1.2" d="M61 30V18C61 10 42 8 32 0 22 8 3 10 3 18v12"/></pattern></defs><rect width="100%" height="30" fill="url(#ARC)"/></svg>
+  </header>
+
+  <main class="wrap">
+    <section>
+      <h2>Tanda</h2>
+      <div class="why">
+        <div class="tile"><img src="santrilink-mark.svg" alt="" width="120"></div>
+        <div>
+          <p>Dua persegi yang ditumpuk menjadi bintang delapan, ornamen geometris yang akrab di dinding dan sajadah pesantren. Satu persegi adalah pondok, satu lagi rumah. Di tengahnya, ruang kecil berwarna emas atau krem adalah santri yang dijaga keduanya.</p>
+          <p>Garis 2 dari 32 satuan, sudut 1,5. Ruang kosong minimal seperempat lebar tanda di setiap sisi.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Lockup dan varian</h2>
+      <div class="grid g2">
+        <div><div class="tile"><img src="santrilink-lockup.svg" alt="" width="270"></div><div class="cap">Lockup di latar terang. Wordmark Fraunces SemiBold, sudah jadi garis.</div></div>
+        <div><div class="tile dark"><img src="santrilink-lockup-reverse.svg" alt="" width="270"></div><div class="cap">Lockup di atap zaitun.</div></div>
+      </div>
+      <div class="grid g3" style="margin-top:16px">
+        <div><div class="tile"><img src="santrilink-mark.svg" alt="" width="72"></div><div class="cap">Tanda, latar terang</div></div>
+        <div><div class="tile dark"><img src="santrilink-mark-reverse.svg" alt="" width="72"></div><div class="cap">Tanda, latar gelap</div></div>
+        <div><div class="tile" style="color:#1E2418"><img src="santrilink-mark-mono.svg" alt="" width="72"></div><div class="cap">Satu warna, di bawah 16 px atau cetak</div></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Ikon aplikasi</h2>
+      <div class="grid g3">
+        <div><div class="tile dark" style="padding:0;overflow:hidden"><img src="santrilink-app-icon.png" alt="" width="100%"></div><div class="cap">SantriLink Wali dan web, 1024 px</div></div>
+        <div><div class="tile dark" style="padding:0;overflow:hidden;background:#12170F"><img src="../../web/static/icon-gate-512.png" alt="" width="100%"></div><div class="cap">SantriLink Gerbang, latar malam</div></div>
+        <div><div class="tile"><img src="../../web/static/icon-192.png" alt="" width="96"></div><div class="cap">192 px untuk manifest PWA</div></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Serambi</h2>
+      <p style="max-width:64ch;margin:0 0 16px">Bagian atas setiap layar adalah atap zaitun dengan kisi khatam bergaris emas, ditutup deretan lengkung lancip bertiang seperti serambi pondok. Isi selalu berada di bawah atap. Malam hari atapnya memuat gugus bintang delapan dari tanda; tidak memakai bulan sabit atau kubah.</p>
+      <div class="arcade"><svg class="arc" width="100%" height="30" aria-hidden="true"><defs><pattern id="ARC2" width="64" height="30" patternUnits="userSpaceOnUse" x="50%"><path fill="#2B351B" d="M0 0h64v30h-3V18C61 10 42 8 32 0 22 8 3 10 3 18v12H0z"/><path fill="none" stroke="#C9962B" stroke-opacity=".75" stroke-width="1.2" d="M61 30V18C61 10 42 8 32 0 22 8 3 10 3 18v12"/></pattern></defs><rect width="100%" height="30" fill="url(#ARC2)"/></svg></div>
+    </section>
+
+    <section>
+      <h2>Warna</h2>
+      <div class="grid g6">
+        <div class="sw"><i style="background:#2B351B"></i><b>Atap</b><code>#2B351B</code></div>
+        <div class="sw"><i style="background:#4F5D2F"></i><b>Zaitun</b><code>#4F5D2F</code></div>
+        <div class="sw"><i style="background:#C9962B"></i><b>Emas</b><code>#C9962B</code></div>
+        <div class="sw"><i style="background:#F4EFE3"></i><b>Kertas</b><code>#F4EFE3</code></div>
+        <div class="sw"><i style="background:#FFFCF5"></i><b>Lembar</b><code>#FFFCF5</code></div>
+        <div class="sw"><i style="background:#1E2418"></i><b>Tinta</b><code>#1E2418</code></div>
+      </div>
+      <h2 style="font-size:18px;margin:28px 0 12px">Status, sama di semua permukaan</h2>
+      <div class="status">
+        <div style="border-left-color:#2F7D4F"><b style="color:#2F7D4F">Di pondok</b><span>#2F7D4F</span></div>
+        <div style="border-left-color:#4F5D2F"><b style="color:#4F5D2F">Di luar</b><span>#4F5D2F</span></div>
+        <div style="border-left-color:#A86206"><b style="color:#A86206">Terlambat kembali</b><span>#A86206</span></div>
+        <div style="border-left-color:#B3392F"><b style="color:#B3392F">Ditolak</b><span>#B3392F</span></div>
+      </div>
+    </section>
+
+    <section class="type">
+      <h2>Huruf</h2>
+      <div><small>Fraunces SemiBold<br>judul</small><span style="font:600 34px/1.1 Fraunces, serif">Malam ini di pondok, Ustadz Fauzan.</span></div>
+      <div><small>Hanken Grotesk<br>isi dan tombol</small><span style="font-size:17px">3 santri belum kembali dan 5 izin menunggu keputusan.</span></div>
+      <div><small>IBM Plex Mono<br>label kecil, kode surat</small><span style="font:14px 'IBM Plex Mono', monospace">SL1 · berlaku sampai 26 Des 05.00</span></div>
+    </section>
+
+    <section>
+      <h2>Jangan</h2>
+      <ul>
+        <li>Memutar, memiringkan, memberi bayangan, atau gradien pada tanda.</li>
+        <li>Mengisi bidang bintang dengan warna; hanya persegi kecil di tengah yang berisi.</li>
+        <li>Menambah bulan sabit, kubah, atau kaligrafi ke tanda atau atap.</li>
+        <li>Memakai lengkung serambi miring atau terbalik; lengkung selalu berdiri.</li>
+      </ul>
+    </section>
+  </main>
+  <footer class="wrap">SantriLink, proyek SCRIPTA Team. Semua aset di folder ini dan di <code>web/static/ornament/</code> digambar sendiri.</footer>
+</body>
+</html>
