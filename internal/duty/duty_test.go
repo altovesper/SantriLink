@@ -291,3 +291,20 @@ func TestPropertyBorrowSuggestionIsFreeTonight(t *testing.T) {
 		}
 	})
 }
+
+// BenchmarkPlanDemoSize plans the demo pesantren: 12 rooms of 7 residents,
+// 14 nights, with 60 nights of history per room.
+func BenchmarkPlanDemoSize(b *testing.B) {
+	in := Input{Start: day0, Days: 14}
+	for r := range 12 {
+		in.Rooms = append(in.Rooms, room(r))
+		people := people(r, 7)
+		in.Santri = append(in.Santri, people...)
+		for d := 1; d <= 60; d++ {
+			in.History = append(in.History, Past{people[d%len(people)].ID, day0.AddDays(-d)})
+		}
+	}
+	for b.Loop() {
+		Plan(in)
+	}
+}
