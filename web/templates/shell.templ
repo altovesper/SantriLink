@@ -23,7 +23,7 @@ templ Head(title string) {
 	<link rel="stylesheet" href={ asset("css/app.css") }/>
 }
 
-templ navLink(s Shell, key, href, icon, label string) {
+templ navLink(s Shell, key, href, icon, label, short string) {
 	<a
 		href={ templ.SafeURL(href) }
 		if s.Active == key {
@@ -31,7 +31,7 @@ templ navLink(s Shell, key, href, icon, label string) {
 		}
 	>
 		@Icon(icon)
-		<span class="lbl">{ label }</span>
+		<span class="lbl"><span class="lbl-full">{ label }</span><span class="lbl-short">{ short }</span></span>
 		if key == "izin" && s.Waiting > 0 {
 			<span class="count" aria-label={ itoa(s.Waiting) + " menunggu" }>{ itoa(s.Waiting) }</span>
 		}
@@ -58,12 +58,12 @@ templ App(s Shell) {
 						</span>
 					</a>
 					<nav class="nav" aria-label="Menu utama">
-						@navLink(s, "dasbor", "/app", "layout-dashboard", "Dasbor")
-						@navLink(s, "piket", "/app/piket", "moon-star", "Piket malam")
-						@navLink(s, "izin", "/app/izin", "door-open", "Izin")
-						@navLink(s, "santri", "/app/santri", "users", "Santri")
-						@navLink(s, "laporan", "/app/laporan", "file-text", "Laporan")
-						@navLink(s, "panduan", "/app/panduan", "book-open", "Panduan")
+						@navLink(s, "dasbor", "/app", "layout-dashboard", "Dasbor", "Dasbor")
+						@navLink(s, "piket", "/app/piket", "moon-star", "Piket malam", "Piket")
+						@navLink(s, "izin", "/app/izin", "door-open", "Izin", "Izin")
+						@navLink(s, "santri", "/app/santri", "users", "Santri", "Santri")
+						@navLink(s, "laporan", "/app/laporan", "file-text", "Laporan", "Laporan")
+						@navLink(s, "panduan", "/app/panduan", "book-open", "Panduan", "Panduan")
 					</nav>
 					<div class="top-right">
 						<form class="search" action="/app/santri" method="get" role="search">
@@ -85,7 +85,7 @@ templ App(s Shell) {
 			<div class="sub">
 				<div class="sub-in">
 					<div class="crumbs"><span>{ s.Pesantren }</span><span aria-hidden="true">/</span><b>{ s.Crumb }</b></div>
-					<div class="demo-clock"><span class="eyebrow">Waktu demo</span> <span class="mono">{ s.Clock }</span> · dikunci agar tampilan selalu sama</div>
+					<div class="demo-clock"><span class="eyebrow">Waktu demo</span> <span class="mono">{ s.Clock }</span><span class="why">{ " · dikunci agar tampilan selalu sama" }</span></div>
 				</div>
 			</div>
 			<main class="page" id="main">

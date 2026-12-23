@@ -21,3 +21,12 @@ document.addEventListener('click', (e) => {
   document.querySelectorAll('[data-cell][aria-pressed="true"]').forEach((c) => c.setAttribute('aria-pressed', 'false'));
   cell.setAttribute('aria-pressed', 'true');
 });
+
+// On narrow screens the note sits below the grid, so bring it into view
+// once a tapped cell's reason has loaded.
+document.addEventListener('htmx:afterSwap', (e) => {
+  const note = document.getElementById('note');
+  if (!note || !e.detail.elt.closest('#note, .note') || !matchMedia('(max-width: 1023px)').matches) return;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  note.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
+});

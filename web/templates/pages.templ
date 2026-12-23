@@ -47,15 +47,15 @@ templ SantriPage(d SantriList) {
 			} else {
 				<table class="table">
 					<thead>
-						<tr><th>Santri</th><th>Kamar</th><th>Kelas</th><th>Wali</th><th class="r">Keadaan</th></tr>
+						<tr><th>Santri</th><th>Kamar</th><th class="hide-sm">Kelas</th><th class="hide-sm">Wali</th><th class="r">Keadaan</th></tr>
 					</thead>
 					<tbody>
 						for _, r := range d.Rows {
 							<tr>
 								<td><b>{ r.Name }</b><small class="mono">{ r.NIS }</small></td>
 								<td>{ r.Room }</td>
-								<td>{ r.Class }</td>
-								<td>{ r.Guardian }</td>
+								<td class="hide-sm">{ r.Class }</td>
+								<td class="hide-sm">{ r.Guardian }</td>
 								<td class="r">
 									if r.Href != "" {
 										<a class={ "t-" + r.Tone } href={ templ.SafeURL(r.Href) }><b>{ r.State }</b></a>
@@ -135,24 +135,24 @@ templ ReportPage(d Report) {
 			if len(d.Late) == 0 {
 				<p class="muted">Tidak ada santri yang terlambat kembali bulan ini.</p>
 			} else {
-				<table class="table">
-					<thead><tr><th>Santri</th><th>Kamar</th><th class="r">Kali</th><th class="r">Total terlambat</th></tr></thead>
+				<div class="table-scroll"><table class="table">
+					<thead><tr><th>Santri</th><th class="hide-sm">Kamar</th><th class="r">Kali</th><th class="r">Total terlambat</th></tr></thead>
 					<tbody>
 						for _, l := range d.Late {
-							<tr><td><b>{ l.Name }</b></td><td>{ l.Room }</td><td class="r num">{ l.Times }</td><td class="r num">{ l.Minutes }</td></tr>
+							<tr><td><b>{ l.Name }</b><small class="show-sm">{ l.Room }</small></td><td class="hide-sm">{ l.Room }</td><td class="r num">{ l.Times }</td><td class="r num">{ l.Minutes }</td></tr>
 						}
 					</tbody>
-				</table>
+				</table></div>
 			}
 			<h2>Keadilan piket per kamar</h2>
-			<table class="table">
+			<div class="table-scroll"><table class="table">
 				<thead><tr><th>Kamar</th><th class="r">Piket per orang</th><th class="r">Selisih</th></tr></thead>
 				<tbody>
 					for _, f := range d.Fair {
 						<tr><td>{ f.Room }</td><td class="r num">{ f.Range }</td><td class="r num">{ f.Spread }</td></tr>
 					}
 				</tbody>
-			</table>
+			</table></div>
 			<p class="muted" style="font-size:13px;margin-top:18px">Selisih 0 atau 1 berarti beban piket di kamar itu sudah merata. Mesin piket memilih yang paling sedikit bertugas, lalu yang paling lama tidak bertugas.</p>
 		</article>
 	}
