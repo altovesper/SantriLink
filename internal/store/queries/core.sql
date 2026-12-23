@@ -68,11 +68,13 @@ where gl.santri_id = @santri_id order by gl.is_primary desc;
 -- name: Children :many
 -- For a wali, RLS already narrows this to their own children.
 select s.id, s.name, s.nis, s.class_level, r.name as room_name,
-       coalesce(o.state, 'on_campus') as state, gl.relation
+       coalesce(o.state, 'on_campus') as state, gl.relation,
+       coalesce(m.name, '')::text as musyrif_name
 from santri s
 join guardian_links gl on gl.santri_id = s.id and gl.guardian_id = app_user()
 join room_assignments ra on ra.santri_id = s.id and ra.to_date is null
 join rooms r on r.id = ra.room_id
+left join users m on m.id = r.musyrif_id
 left join on_campus_now o on o.santri_id = s.id
 order by s.name;
 

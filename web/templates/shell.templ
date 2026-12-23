@@ -10,6 +10,7 @@ type Shell struct {
 	Pesantren string
 	Clock     string // "Sel, 22 Des 2026 · 20.15 WIB"
 	Waiting   int    // leave requests waiting for this user
+	Waktu     string // subuh, pagi, siang, sore, malam
 }
 
 templ Head(title string) {
@@ -47,7 +48,7 @@ templ App(s Shell) {
 			<script src={ asset("vendor/htmx-sse.min.js") } defer></script>
 			<script src={ asset("js/app.js") } defer></script>
 		</head>
-		<body hx-boost="true">
+		<body hx-boost="true" class={ "waktu-" + s.Waktu }>
 			<header class="top">
 				<div class="top-in">
 					<a class="brand" href="/app">

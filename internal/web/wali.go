@@ -19,7 +19,7 @@ import (
 )
 
 func (s *Server) phone(r *http.Request, kind, active, title string) templates.Phone {
-	return templates.Phone{Title: title, Kind: kind, Active: active, UserName: sessionOf(r).Name, Dark: kind == "gerbang"}
+	return templates.Phone{Title: title, Kind: kind, Active: active, UserName: sessionOf(r).Name, Dark: kind == "gerbang", Waktu: ui.Waktu(s.now())}
 }
 
 func kabarOf(n sqlc.Notification, names map[uuid.UUID]string, now time.Time) templates.Kabar {
@@ -41,6 +41,7 @@ func (s *Server) waliHome(w http.ResponseWriter, r *http.Request) {
 	now := s.now()
 	sess := sessionOf(r)
 	d := templates.WaliHome{Phone: s.phone(r, "wali", "beranda", "SantriLink Wali")}
+	d.Phone.Serambi = true
 	d.Greeting = "Assalamu'alaikum, " + sess.Name + "."
 	switch r.URL.Query().Get("ok") {
 	case "kirim":
@@ -58,6 +59,7 @@ func (s *Server) waliHome(w http.ResponseWriter, r *http.Request) {
 			names[c.ID] = c.Name
 			d.Children = append(d.Children, templates.ChildCard{
 				Name: c.Name, Room: c.RoomName, Class: c.ClassLevel, State: ui.CampusState(c.State), Tone: ui.CampusTone(c.State),
+				Musyrif: c.MusyrifName,
 			})
 			leaves, err := q.ChildLeaves(ctx, sqlc.ChildLeavesParams{SantriID: c.ID, Lim: pageSize})
 			if err != nil {

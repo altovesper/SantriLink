@@ -77,6 +77,12 @@ Sapaan **Anda**, nada sopan, hangat, jelas. Istilah pesantren dipakai apa adanya
 
 **Kepribadian:** teduh, sopan, tertata. Gaya SCRIPTA paling lembut di sini: garis 1 px, tanpa bayangan offset, ruang lega, serif untuk judul. Hindari klise visual (kubah, bulan sabit, pola arabes berlebihan); cukup satu ornamen geometris halus sebagai pembatas.
 
+**Gagasan visual: serambi.** Bagian atas setiap layar adalah atap zaitun gelap dengan kisi khatam (bintang delapan) bergaris emas tipis, ditutup deretan lengkung lancip bertiang seperti serambi pondok. Isi halaman berada di bawah atap itu, sehingga pemakai merasa dinaungi. Ini satu-satunya gerakan visual yang berani; panel di bawahnya tetap kertas tenang tanpa bayangan. Aturannya:
+- Atap mengikuti waktu demo (`ui.Waktu`): malam dan subuh menampilkan gugus bintang delapan dari tanda SantriLink, siang lebih terang. Tidak memakai bulan sabit atau kubah.
+- Di beranda wali, putra atau putri tampil di dalam satu lengkung dengan medali inisial, lalu kartu keadaan menyebut musyrif yang mendampingi.
+- Surat izin memakai kisi khatam samar sebagai pola pengaman dan cap "Bertanda tangan pondok" di web dan ponsel.
+- Aset ada di `web/static/ornament/` (SVG buatan sendiri).
+
 | Token | Hex | Peran |
 |---|---|---|
 | `ink` | `#1E2418` | Teks |

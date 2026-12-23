@@ -74,3 +74,12 @@ func TestReasonSentences(t *testing.T) {
 		t.Errorf("got %q", got)
 	}
 }
+
+func TestWaktu(t *testing.T) {
+	for h, want := range map[int]string{0: "malam", 3: "subuh", 6: "pagi", 12: "siang", 16: "sore", 18: "malam", 20: "malam"} {
+		at := time.Date(2026, 12, 22, h, 15, 0, 0, WIB)
+		if got := Waktu(at); got != want {
+			t.Errorf("Waktu(%02d.15) = %q, want %q", h, got, want)
+		}
+	}
+}

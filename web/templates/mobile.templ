@@ -8,6 +8,8 @@ type Phone struct {
 	Active   string
 	UserName string
 	Dark     bool
+	Waktu    string
+	Serambi  bool // the page opens with a tall canopy instead of a sticky bar
 }
 
 templ PhoneApp(p Phone) {
@@ -22,7 +24,7 @@ templ PhoneApp(p Phone) {
 			<script src={ asset("vendor/htmx.min.js") } defer></script>
 			<script src={ asset("js/app.js") } defer></script>
 		</head>
-		<body class={ "m", templ.KV("m-dark", p.Dark) }>
+		<body class={ "m", "waktu-" + p.Waktu, templ.KV("m-dark", p.Dark), templ.KV("has-serambi", p.Serambi) }>
 			<div class="m-app">
 				<header class="m-top">
 					<img class="brand-mark" src="/static/brand-mark.svg" alt=""/>
@@ -67,6 +69,7 @@ templ tab(p Phone, key, href, icon, label string) {
 
 type ChildCard struct {
 	Name, Room, Class, State, Tone string
+	Musyrif                        string
 }
 
 type ActiveLeave struct {
@@ -101,13 +104,38 @@ templ WaliHomePage(d WaliHome) {
 				{ d.Flash }
 			</div>
 		}
-		<p class="m-hello">{ d.Greeting }</p>
+		<section class="m-serambi">
+			<p class="m-hello">{ d.Greeting }</p>
+			for _, c := range d.Children {
+				<div class="m-child">
+					<span class="m-arch" aria-hidden="true">
+						@archFrame()
+						<span class="m-medal">{ initials(c.Name) }</span>
+					</span>
+					<span class="eyebrow">Putra Anda</span>
+					<h1>{ c.Name }</h1>
+					<p>{ c.Room } · { c.Class }</p>
+				</div>
+			}
+		</section>
 		for _, c := range d.Children {
-			<section class="m-card">
-				<span class="eyebrow">Putra Anda</span>
-				<h1>{ c.Name }</h1>
-				<p class="muted">{ c.Room } · { c.Class }</p>
-				<p class={ "m-state t-" + c.Tone }><b>{ c.State }</b></p>
+			<section class={ "m-guard", "is-" + c.Tone }>
+				<span class="m-guard-icon">
+					switch c.Tone {
+						case "ok":
+							@Icon("shield-check")
+						case "late":
+							@Icon("triangle-alert")
+						default:
+							@Icon("door-open")
+					}
+				</span>
+				<div>
+					<b class={ "t-" + c.Tone }>{ c.State }</b>
+					if c.Musyrif != "" {
+						<small>Didampingi { c.Musyrif }, musyrif { c.Room }.</small>
+					}
+				</div>
 			</section>
 		}
 		if d.Active != nil {
@@ -121,8 +149,11 @@ templ WaliHomePage(d WaliHome) {
 				if d.Active.QR != "" {
 					<div class="ticket m-ticket">
 						<div class="ticket-top">
-							<span class="eyebrow">Surat izin</span>
-							<small class="muted" style="display:block">{ d.Active.PassValid }</small>
+							<div>
+								<span class="eyebrow">Surat izin</span>
+								<small class="muted" style="display:block">{ d.Active.PassValid }</small>
+							</div>
+							@PassSeal()
 						</div>
 						<div class="ticket-cut"></div>
 						<div class="ticket-qr">
@@ -280,4 +311,21 @@ templ WaliInboxPage(d WaliInbox) {
 		</ul>
 		@Pager(d.Page)
 	}
+}
+
+// archFrame is the pointed arch drawn around a child's initials: the one
+// shape that says the child is under the pondok's roof.
+templ archFrame() {
+	<svg class="m-arch-line" viewBox="0 0 120 140" fill="none">
+		<path d="M10 140V66C10 38 40 22 60 4c20 18 50 34 50 62v74" stroke="currentColor" stroke-width="1.5"/>
+		<path d="M20 140V68C20 46 44 32 60 17c16 15 40 29 40 51v72" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+	</svg>
+}
+
+// PassSeal marks a pass as signed by the pondok, on both surfaces.
+templ PassSeal() {
+	<span class="seal">
+		@IconC("shield-check", "i-sm")
+		Bertanda tangan pondok
+	</span>
 }
