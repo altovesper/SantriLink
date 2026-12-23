@@ -477,7 +477,7 @@ func Footer() templ.Component {
 		}
 		ctx = templ.InitializeContext(ctx)
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 35, "<footer class=\"foot\"><div class=\"foot-in\"><span class=\"scripta-tile\"><img src=\"/static/scripta.png\" alt=\"SCRIPTA\"></span> <span>SantriLink, proyek SCRIPTA Team. Pesantren, santri, dan wali di sini fiktif.</span> <span class=\"right\"><a href=\"https://scripta.web.id\">scripta.web.id</a></span></div></footer>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 35, "<footer class=\"foot\"><div class=\"foot-in\"><img class=\"scripta-mark\" src=\"/static/scripta-ink.png\" alt=\"SCRIPTA\"> <span>SantriLink, proyek SCRIPTA Team. Pesantren, santri, dan wali di sini fiktif.</span> <span class=\"right\"><a href=\"https://scripta.web.id\">scripta.web.id</a></span></div></footer>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

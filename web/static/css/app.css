@@ -156,12 +156,8 @@ main.page { max-width: 1440px; margin: 0 auto; padding: 32px 28px 56px; }
   display: flex; align-items: center; gap: 16px;
   font-size: 13px; color: var(--muted);
 }
-.scripta-tile {
-  width: 30px; height: 30px; border-radius: var(--r);
-  background: #14171C;
-  display: grid; place-items: center;
-}
-.scripta-tile img { width: 22px; height: 22px; }
+/* SCRIPTA mark without a tile: drawn in ink on the cream footer, lime only on dark bands. */
+.scripta-mark { width: 24px; height: auto; flex: none; }
 .foot-in .right { margin-left: auto; }
 
 /* ---------- Page head and ornament ---------- */
