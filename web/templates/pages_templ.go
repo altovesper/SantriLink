@@ -145,7 +145,7 @@ func SantriPage(d SantriList) templ.Component {
 					return templ_7745c5c3_Err
 				}
 			} else {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "<table class=\"table\"><thead><tr><th>Santri</th><th>Kamar</th><th>Kelas</th><th>Wali</th><th class=\"r\">Keadaan</th></tr></thead> <tbody>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "<table class=\"table\"><thead><tr><th>Santri</th><th>Kamar</th><th class=\"hide-sm\">Kelas</th><th class=\"hide-sm\">Wali</th><th class=\"r\">Keadaan</th></tr></thead> <tbody>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -189,27 +189,27 @@ func SantriPage(d SantriList) templ.Component {
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "</td><td>")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "</td><td class=\"hide-sm\">")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 					var templ_7745c5c3_Var10 string
 					templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(r.Class)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/templates/pages.templ`, Line: 57, Col: 21}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/templates/pages.templ`, Line: 57, Col: 37}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "</td><td>")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "</td><td class=\"hide-sm\">")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 					var templ_7745c5c3_Var11 string
 					templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(r.Guardian)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/templates/pages.templ`, Line: 58, Col: 24}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/templates/pages.templ`, Line: 58, Col: 40}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var11))
 					if templ_7745c5c3_Err != nil {
@@ -557,7 +557,7 @@ func ReportPage(d Report) templ.Component {
 					return templ_7745c5c3_Err
 				}
 			} else {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 47, "<table class=\"table\"><thead><tr><th>Santri</th><th>Kamar</th><th class=\"r\">Kali</th><th class=\"r\">Total terlambat</th></tr></thead> <tbody>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 47, "<div class=\"table-scroll\"><table class=\"table\"><thead><tr><th>Santri</th><th class=\"hide-sm\">Kamar</th><th class=\"r\">Kali</th><th class=\"r\">Total terlambat</th></tr></thead> <tbody>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -575,27 +575,27 @@ func ReportPage(d Report) templ.Component {
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 49, "</b></td><td>")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 49, "</b><small class=\"show-sm\">")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 					var templ_7745c5c3_Var29 string
 					templ_7745c5c3_Var29, templ_7745c5c3_Err = templ.JoinStringErrs(l.Room)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/templates/pages.templ`, Line: 142, Col: 49}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/templates/pages.templ`, Line: 142, Col: 63}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var29))
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 50, "</td><td class=\"r num\">")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 50, "</small></td><td class=\"hide-sm\">")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 					var templ_7745c5c3_Var30 string
-					templ_7745c5c3_Var30, templ_7745c5c3_Err = templ.JoinStringErrs(l.Times)
+					templ_7745c5c3_Var30, templ_7745c5c3_Err = templ.JoinStringErrs(l.Room)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/templates/pages.templ`, Line: 142, Col: 83}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/templates/pages.templ`, Line: 142, Col: 106}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var30))
 					if templ_7745c5c3_Err != nil {
@@ -606,50 +606,50 @@ func ReportPage(d Report) templ.Component {
 						return templ_7745c5c3_Err
 					}
 					var templ_7745c5c3_Var31 string
-					templ_7745c5c3_Var31, templ_7745c5c3_Err = templ.JoinStringErrs(l.Minutes)
+					templ_7745c5c3_Var31, templ_7745c5c3_Err = templ.JoinStringErrs(l.Times)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/templates/pages.templ`, Line: 142, Col: 119}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/templates/pages.templ`, Line: 142, Col: 140}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var31))
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 52, "</td></tr>")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 52, "</td><td class=\"r num\">")
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					var templ_7745c5c3_Var32 string
+					templ_7745c5c3_Var32, templ_7745c5c3_Err = templ.JoinStringErrs(l.Minutes)
+					if templ_7745c5c3_Err != nil {
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/templates/pages.templ`, Line: 142, Col: 176}
+					}
+					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var32))
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 53, "</td></tr>")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 53, "</tbody></table>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 54, "</tbody></table></div>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 54, "<h2>Keadilan piket per kamar</h2><table class=\"table\"><thead><tr><th>Kamar</th><th class=\"r\">Piket per orang</th><th class=\"r\">Selisih</th></tr></thead> <tbody>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 55, "<h2>Keadilan piket per kamar</h2><div class=\"table-scroll\"><table class=\"table\"><thead><tr><th>Kamar</th><th class=\"r\">Piket per orang</th><th class=\"r\">Selisih</th></tr></thead> <tbody>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			for _, f := range d.Fair {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 55, "<tr><td>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				var templ_7745c5c3_Var32 string
-				templ_7745c5c3_Var32, templ_7745c5c3_Err = templ.JoinStringErrs(f.Room)
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/templates/pages.templ`, Line: 152, Col: 22}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var32))
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 56, "</td><td class=\"r num\">")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 56, "<tr><td>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var33 string
-				templ_7745c5c3_Var33, templ_7745c5c3_Err = templ.JoinStringErrs(f.Range)
+				templ_7745c5c3_Var33, templ_7745c5c3_Err = templ.JoinStringErrs(f.Room)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/templates/pages.templ`, Line: 152, Col: 56}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/templates/pages.templ`, Line: 152, Col: 22}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var33))
 				if templ_7745c5c3_Err != nil {
@@ -660,20 +660,33 @@ func ReportPage(d Report) templ.Component {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var34 string
-				templ_7745c5c3_Var34, templ_7745c5c3_Err = templ.JoinStringErrs(f.Spread)
+				templ_7745c5c3_Var34, templ_7745c5c3_Err = templ.JoinStringErrs(f.Range)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/templates/pages.templ`, Line: 152, Col: 91}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/templates/pages.templ`, Line: 152, Col: 56}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var34))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 58, "</td></tr>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 58, "</td><td class=\"r num\">")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var35 string
+				templ_7745c5c3_Var35, templ_7745c5c3_Err = templ.JoinStringErrs(f.Spread)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/templates/pages.templ`, Line: 152, Col: 91}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var35))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 59, "</td></tr>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 59, "</tbody></table><p class=\"muted\" style=\"font-size:13px;margin-top:18px\">Selisih 0 atau 1 berarti beban piket di kamar itu sudah merata. Mesin piket memilih yang paling sedikit bertugas, lalu yang paling lama tidak bertugas.</p></article>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 60, "</tbody></table></div><p class=\"muted\" style=\"font-size:13px;margin-top:18px\">Selisih 0 atau 1 berarti beban piket di kamar itu sudah merata. Mesin piket memilih yang paling sedikit bertugas, lalu yang paling lama tidak bertugas.</p></article>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -704,7 +717,7 @@ func GuidePage(s Shell) templ.Component {
 		}
 		ctx = templ.InitializeContext(ctx)
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Var36 := templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
+		templ_7745c5c3_Var37 := templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 			templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
 			templ_7745c5c3_Buffer, templ_7745c5c3_IsBuffer := templruntime.GetBuffer(templ_7745c5c3_W)
 			if !templ_7745c5c3_IsBuffer {
@@ -716,13 +729,13 @@ func GuidePage(s Shell) templ.Component {
 				}()
 			}
 			ctx = templ.InitializeContext(ctx)
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 60, "<div class=\"head\"><div><span class=\"eyebrow\">Panduan</span><h1>Apa yang dilakukan SantriLink.</h1><p class=\"lead\">SantriLink mengurus tiga hal yang paling sering membuat pengurus pondok kewalahan: izin keluar, gerbang, dan piket malam. Wali santri melihat kabar anaknya tanpa harus menelepon.</p></div></div><div class=\"guide\"><section class=\"panel\"><div class=\"panel-head\"><h2>Siapa memakai apa</h2></div><table class=\"table\"><thead><tr><th>Peran</th><th>Permukaan</th><th>Tugas utama</th></tr></thead> <tbody><tr><td><b>Pengurus</b><small>Ustadz Fauzan</small></td><td>Web, di meja kantor</td><td>Menyusun piket, memutuskan izin, membaca laporan</td></tr><tr><td><b>Pengasuh</b><small>KH. Abdullah Faqih</small></td><td>Web</td><td>Persetujuan tingkat kedua untuk izin pulang</td></tr><tr><td><b>Musyrif</b><small>Ustadz Hamid</small></td><td>Web</td><td>Persetujuan tingkat pertama, memantau kamar</td></tr><tr><td><b>Wali santri</b><small>Ibu Aminah</small></td><td>Ponsel (PWA)</td><td>Mengajukan izin, menyimpan surat izin QR, menerima kabar</td></tr><tr><td><b>Petugas gerbang</b><small>Pak Ujang</small></td><td>Ponsel (PWA), bisa tanpa sinyal</td><td>Memindai surat izin saat santri keluar dan kembali</td></tr></tbody></table></section><section class=\"panel\"><div class=\"panel-head\"><h2>Satu izin, dari awal sampai akhir</h2></div><ol class=\"timeline\" style=\"padding:18px 22px\"><li class=\"done\"><span class=\"dotmark\"></span><span><b>Wali mengajukan</b> dari ponsel: jenis izin, jam keluar, penjemput.</span><time>Wali</time></li><li class=\"done\"><span class=\"dotmark\"></span><span><b>Musyrif atau pengurus menyetujui.</b> Izin pulang butuh persetujuan pengasuh juga. Izin berobat sampai 4 jam langsung disetujui.</span><time>Web</time></li><li class=\"done\"><span class=\"dotmark\"></span><span><b>Surat izin QR terbit</b>, ditandatangani Ed25519, dan muncul di ponsel wali.</span><time>Server</time></li><li class=\"done\"><span class=\"dotmark\"></span><span><b>Gerbang memindai saat keluar dan kembali.</b> Tanda tangan diperiksa di ponsel, jadi tetap jalan tanpa sinyal; antrean dikirim saat sinyal kembali.</span><time>Gerbang</time></li><li class=\"done\"><span class=\"dotmark\"></span><span><b>Dasbor dan wali dikabari seketika.</b> Yang lewat batas kembali tampil sebagai terlambat.</span><time>Semua</time></li></ol></section><section class=\"panel\"><div class=\"panel-head\"><h2>Piket malam yang bisa dijelaskan</h2></div><div class=\"panel-body\"><p>Setiap malam tiap kamar butuh satu santri piket. Mesin memilih santri dengan piket paling sedikit dalam 30 hari, lalu yang paling lama tidak piket, dan tidak pernah memilih santri yang sedang izin, sakit, atau piket semalam. Setiap pilihan menyimpan alasannya, jadi ketika santri bertanya \"kenapa saya lagi?\", pengurus bisa menjawab dengan angka.</p><p class=\"muted\">Jika satu kamar kosong malam itu, mesin menandai celah dan menyarankan meminjam santri dari kamar yang paling longgar.</p></div></section><section class=\"panel\"><div class=\"panel-head\"><h2>Belum ada di demo ini</h2></div><ul class=\"panel-body plain-list\"><li>Pesan WhatsApp sungguhan. Kabar untuk wali hanya disimpan sebagai pratinjau di aplikasi.</li><li>Pembayaran syahriyah dan tabungan santri.</li><li>Nilai, hafalan, dan rapor.</li><li>Pengaturan pondok (jenis izin, aturan persetujuan) lewat layar; saat ini diisi dari seed.</li><li>Masuk dengan kata sandi. Demo memakai pilihan persona di halaman Masuk.</li></ul></section></div>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 61, "<div class=\"head\"><div><span class=\"eyebrow\">Panduan</span><h1>Apa yang dilakukan SantriLink.</h1><p class=\"lead\">SantriLink mengurus tiga hal yang paling sering membuat pengurus pondok kewalahan: izin keluar, gerbang, dan piket malam. Wali santri melihat kabar anaknya tanpa harus menelepon.</p></div></div><div class=\"guide\"><section class=\"panel\"><div class=\"panel-head\"><h2>Siapa memakai apa</h2></div><table class=\"table\"><thead><tr><th>Peran</th><th>Permukaan</th><th>Tugas utama</th></tr></thead> <tbody><tr><td><b>Pengurus</b><small>Ustadz Fauzan</small></td><td>Web, di meja kantor</td><td>Menyusun piket, memutuskan izin, membaca laporan</td></tr><tr><td><b>Pengasuh</b><small>KH. Abdullah Faqih</small></td><td>Web</td><td>Persetujuan tingkat kedua untuk izin pulang</td></tr><tr><td><b>Musyrif</b><small>Ustadz Hamid</small></td><td>Web</td><td>Persetujuan tingkat pertama, memantau kamar</td></tr><tr><td><b>Wali santri</b><small>Ibu Aminah</small></td><td>Ponsel (PWA)</td><td>Mengajukan izin, menyimpan surat izin QR, menerima kabar</td></tr><tr><td><b>Petugas gerbang</b><small>Pak Ujang</small></td><td>Ponsel (PWA), bisa tanpa sinyal</td><td>Memindai surat izin saat santri keluar dan kembali</td></tr></tbody></table></section><section class=\"panel\"><div class=\"panel-head\"><h2>Satu izin, dari awal sampai akhir</h2></div><ol class=\"timeline\" style=\"padding:18px 22px\"><li class=\"done\"><span class=\"dotmark\"></span><span><b>Wali mengajukan</b> dari ponsel: jenis izin, jam keluar, penjemput.</span><time>Wali</time></li><li class=\"done\"><span class=\"dotmark\"></span><span><b>Musyrif atau pengurus menyetujui.</b> Izin pulang butuh persetujuan pengasuh juga. Izin berobat sampai 4 jam langsung disetujui.</span><time>Web</time></li><li class=\"done\"><span class=\"dotmark\"></span><span><b>Surat izin QR terbit</b>, ditandatangani Ed25519, dan muncul di ponsel wali.</span><time>Server</time></li><li class=\"done\"><span class=\"dotmark\"></span><span><b>Gerbang memindai saat keluar dan kembali.</b> Tanda tangan diperiksa di ponsel, jadi tetap jalan tanpa sinyal; antrean dikirim saat sinyal kembali.</span><time>Gerbang</time></li><li class=\"done\"><span class=\"dotmark\"></span><span><b>Dasbor dan wali dikabari seketika.</b> Yang lewat batas kembali tampil sebagai terlambat.</span><time>Semua</time></li></ol></section><section class=\"panel\"><div class=\"panel-head\"><h2>Piket malam yang bisa dijelaskan</h2></div><div class=\"panel-body\"><p>Setiap malam tiap kamar butuh satu santri piket. Mesin memilih santri dengan piket paling sedikit dalam 30 hari, lalu yang paling lama tidak piket, dan tidak pernah memilih santri yang sedang izin, sakit, atau piket semalam. Setiap pilihan menyimpan alasannya, jadi ketika santri bertanya \"kenapa saya lagi?\", pengurus bisa menjawab dengan angka.</p><p class=\"muted\">Jika satu kamar kosong malam itu, mesin menandai celah dan menyarankan meminjam santri dari kamar yang paling longgar.</p></div></section><section class=\"panel\"><div class=\"panel-head\"><h2>Belum ada di demo ini</h2></div><ul class=\"panel-body plain-list\"><li>Pesan WhatsApp sungguhan. Kabar untuk wali hanya disimpan sebagai pratinjau di aplikasi.</li><li>Pembayaran syahriyah dan tabungan santri.</li><li>Nilai, hafalan, dan rapor.</li><li>Pengaturan pondok (jenis izin, aturan persetujuan) lewat layar; saat ini diisi dari seed.</li><li>Masuk dengan kata sandi. Demo memakai pilihan persona di halaman Masuk.</li></ul></section></div>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			return nil
 		})
-		templ_7745c5c3_Err = App(s).Render(templ.WithChildren(ctx, templ_7745c5c3_Var36), templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = App(s).Render(templ.WithChildren(ctx, templ_7745c5c3_Var37), templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
