@@ -43,23 +43,26 @@ func (q *Queries) CampusCounts(ctx context.Context) ([]CampusCountsRow, error) {
 
 const children = `-- name: Children :many
 select s.id, s.name, s.nis, s.class_level, r.name as room_name,
-       coalesce(o.state, 'on_campus') as state, gl.relation
+       coalesce(o.state, 'on_campus') as state, gl.relation,
+       coalesce(m.name, '')::text as musyrif_name
 from santri s
 join guardian_links gl on gl.santri_id = s.id and gl.guardian_id = app_user()
 join room_assignments ra on ra.santri_id = s.id and ra.to_date is null
 join rooms r on r.id = ra.room_id
+left join users m on m.id = r.musyrif_id
 left join on_campus_now o on o.santri_id = s.id
 order by s.name
 `
 
 type ChildrenRow struct {
-	ID         uuid.UUID
-	Name       string
-	Nis        string
-	ClassLevel string
-	RoomName   string
-	State      string
-	Relation   GuardianRelation
+	ID          uuid.UUID
+	Name        string
+	Nis         string
+	ClassLevel  string
+	RoomName    string
+	State       string
+	Relation    GuardianRelation
+	MusyrifName string
 }
 
 // For a wali, RLS already narrows this to their own children.
@@ -80,6 +83,7 @@ func (q *Queries) Children(ctx context.Context) ([]ChildrenRow, error) {
 			&i.RoomName,
 			&i.State,
 			&i.Relation,
+			&i.MusyrifName,
 		); err != nil {
 			return nil, err
 		}
