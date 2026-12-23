@@ -28,6 +28,7 @@ func (s *Server) shell(r *http.Request, q *sqlc.Queries, active, title, crumb st
 		Title: title, Active: active, Crumb: crumb,
 		UserName: sess.Name, UserRole: ui.Role(sess.Role),
 		Pesantren: s.pesantren.Name, Clock: s.clock(), Waiting: int(n),
+		Waktu: ui.Waktu(s.now()),
 	}
 }
 

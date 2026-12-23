@@ -153,3 +153,20 @@ func Month(t time.Time) string {
 	t = t.In(WIB)
 	return fmt.Sprintf("%s %d", longMonths[t.Month()], t.Year())
 }
+
+// Waktu names the part of the day in WIB. The canopy at the top of every
+// screen follows it, so the app at night looks like night.
+func Waktu(t time.Time) string {
+	switch h := t.In(WIB).Hour(); {
+	case h >= 3 && h < 5:
+		return "subuh"
+	case h >= 5 && h < 11:
+		return "pagi"
+	case h >= 11 && h < 15:
+		return "siang"
+	case h >= 15 && h < 18:
+		return "sore"
+	default:
+		return "malam"
+	}
+}

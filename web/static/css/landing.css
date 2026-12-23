@@ -110,3 +110,37 @@ body.l { background: var(--paper); }
   .sim-nights li { grid-template-columns: 56px 1fr; }
   .sim-nights small { grid-column: 1 / -1; }
 }
+
+/* Serambi: header, hero and the figures share one roof, closed by arches. */
+.l-top { background: var(--canopy); backdrop-filter: none; border-bottom: 1px solid rgba(217, 169, 62, .2); }
+.l-top .brand-name { color: var(--paper); }
+.l-top nav a:not(.btn) { color: rgba(244, 239, 227, .82); }
+.l-top nav a:not(.btn):hover { color: var(--paper); }
+.l-top .btn, .l-hero .btn:not(.ghost) { background: var(--gold); border-color: var(--gold); color: var(--olive-deep); }
+.l-top .btn:hover, .l-hero .btn:not(.ghost):hover { background: #DDAA3E; border-color: #DDAA3E; color: var(--olive-deep); }
+.l-hero {
+  color: var(--paper); border-bottom: 0;
+  background:
+    radial-gradient(520px 340px at 74% 56%, rgba(226, 181, 80, .14), transparent 70%),
+    linear-gradient(to bottom, rgba(var(--canopy-rgb), .35), var(--canopy) 92%),
+    url("../ornament/lattice-gold.svg") center top / 56px 56px,
+    var(--canopy);
+}
+.l-hero h1 { color: var(--paper); }
+.l-hero .l-lead { color: rgba(244, 239, 227, .8); }
+.l-hero .eyebrow { color: #DDBF72; }
+.l-hero .btn.ghost { color: var(--paper); border-color: rgba(244, 239, 227, .34); background: transparent; }
+.l-hero .btn.ghost:hover { background: rgba(255, 255, 255, .08); color: var(--paper); }
+.l-hero :focus-visible, .l-top :focus-visible { outline-color: var(--gold-wash); }
+.l-hero-shot { border: 1px solid rgba(217, 169, 62, .45); border-top: 3px solid var(--gold); }
+.l-figs { position: relative; background: var(--canopy); border-top: 1px solid rgba(217, 169, 62, .2); margin-bottom: 30px; }
+.l-figs::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 30px; pointer-events: none;
+  background: url("../ornament/arcade-line.svg") center top / 64px 30px repeat-x, var(--canopy);
+  -webkit-mask: url("../ornament/arcade.svg") center top / 64px 30px repeat-x;
+  mask: url("../ornament/arcade.svg") center top / 64px 30px repeat-x;
+}
+@media (max-width: 640px) {
+  .l-figs { margin-bottom: 22px; }
+  .l-figs::after { height: 22px; background-size: 47px 22px; -webkit-mask-size: 47px 22px; mask-size: 47px 22px; }
+}

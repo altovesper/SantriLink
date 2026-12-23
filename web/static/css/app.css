@@ -682,3 +682,104 @@ td.today .cell:hover { background: rgba(201,150,43,.24); }
   .no-print, .top, .sub, .foot { display: none !important; }
   body { background: #fff; }
 }
+
+/* ---------- Serambi: the canopy every desk screen opens under ----------
+   The header, crumbs and page head share one dark olive roof with a khatam
+   lattice, ending in a row of pointed arches like a pondok veranda. It is
+   the one bold move; everything under it stays quiet paper. */
+
+html { overflow-x: clip; }
+:root {
+  --canopy: #2B351B;
+  --canopy-rgb: 43, 53, 27;
+  --sky: none;
+}
+.waktu-pagi, .waktu-siang { --canopy: #3A4522; --canopy-rgb: 58, 69, 34; }
+.waktu-sore { --canopy: #35391C; --canopy-rgb: 53, 57, 28; }
+.waktu-malam, .waktu-subuh { --sky: url("../ornament/night-stars.svg"); }
+
+.top { background: transparent; border-bottom: 0; position: relative; z-index: 2; }
+.sub { background: transparent; border-bottom: 1px solid rgba(217, 169, 62, .2); position: relative; z-index: 2; }
+.crumbs { color: rgba(244, 239, 227, .62); }
+.crumbs b { color: var(--paper); }
+.demo-clock { color: rgba(244, 239, 227, .58); }
+.demo-clock .eyebrow { color: rgba(244, 239, 227, .5); }
+.demo-clock .mono { color: var(--gold-wash); }
+
+.head { position: relative; margin-bottom: 88px; color: var(--paper); }
+.head::before, .head::after {
+  content: ""; position: absolute; z-index: -1;
+  left: calc(50% - 50vw); right: calc(50% - 50vw);
+  pointer-events: none;
+}
+.head::before {
+  top: -240px; bottom: -34px;
+  background:
+    var(--sky) no-repeat right max(28px, calc(50vw - 660px)) bottom 30px / 180px 120px,
+    radial-gradient(420px 220px at calc(100% - max(120px, calc(50vw - 570px))) calc(100% - 70px), rgba(226, 181, 80, .13), transparent 70%),
+    linear-gradient(to top, var(--canopy) 0, var(--canopy) 26px, rgba(var(--canopy-rgb), .72) 150px, rgba(var(--canopy-rgb), .2) 360px),
+    url("../ornament/lattice-gold.svg") center top / 56px 56px,
+    var(--canopy);
+}
+.head::after {
+  top: calc(100% + 34px); height: 30px;
+  background: url("../ornament/arcade-line.svg") center top / 64px 30px repeat-x, var(--canopy);
+  -webkit-mask: url("../ornament/arcade.svg") center top / 64px 30px repeat-x;
+  mask: url("../ornament/arcade.svg") center top / 64px 30px repeat-x;
+}
+.head h1 { color: var(--paper); }
+.head p.lead { color: rgba(244, 239, 227, .8); }
+.head .eyebrow { color: #DDBF72; }
+.head .btn.ghost { color: var(--paper); border-color: rgba(244, 239, 227, .34); background: transparent; }
+.head .btn.ghost:hover { background: rgba(255, 255, 255, .08); color: var(--paper); }
+.head .btn:not(.ghost):not(.danger) { background: var(--gold); border-color: var(--gold); color: var(--olive-deep); }
+.head .btn:not(.ghost):not(.danger):hover { background: #DDAA3E; border-color: #DDAA3E; }
+.head :focus-visible { outline-color: var(--gold-wash); }
+
+/* Pages with head actions keep the buttons clear: the moon rises above them. */
+.head:has(> :nth-child(2))::before {
+  background-position: right max(28px, calc(50vw - 660px)) top 226px, center, center, center top, center;
+  background-size: 120px 80px, 0 0, auto, 56px 56px, auto;
+}
+@media (max-width: 767px) {
+  .head { margin-bottom: 70px; }
+  .head::before, .head:has(> :nth-child(2))::before { bottom: -26px; background-size: 0 0, 0 0, auto, 48px 48px, auto; }
+  .head::after { top: calc(100% + 26px); height: 22px; background-size: 47px 22px; -webkit-mask-size: 47px 22px; mask-size: 47px 22px; }
+}
+@media print {
+  .head::before, .head::after { display: none; }
+}
+
+/* Signed pass: a faint security lattice on the stub and the pondok's seal. */
+.ticket-top {
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+  background: url("../ornament/lattice-ink.svg") center / 40px 40px, var(--sheet);
+}
+.seal {
+  display: inline-flex; align-items: center; gap: 6px; flex: none;
+  padding: 5px 7px; margin-top: 2px;
+  font: 600 12px/1.2 var(--body); color: var(--olive);
+  background: var(--sheet); border: 1px solid rgba(79, 93, 47, .35); border-radius: var(--r-sm);
+}
+
+/* Sign-in: the same roof; on phones it closes with the arches. */
+.login-side {
+  position: relative; z-index: 1;
+  border-right: 1px solid rgba(217, 169, 62, .5);
+  background:
+    url("../ornament/night-stars.svg") no-repeat right 40px top 36px / 150px 100px,
+    linear-gradient(to top, var(--canopy) 0, rgba(var(--canopy-rgb), .6) 55%, rgba(var(--canopy-rgb), .25) 100%),
+    url("../ornament/lattice-gold.svg") center top / 56px 56px,
+    var(--canopy);
+}
+@media (max-width: 767px) {
+  .login-side { border-right: 0; background-size: 96px 64px, auto, 48px 48px, auto; background-position: right 16px top 20px, center, center top, center; }
+  .login-side::after {
+    content: ""; position: absolute; pointer-events: none;
+    top: 100%; left: 0; right: 0; height: 22px;
+    background: url("../ornament/arcade-line.svg") center top / 47px 22px repeat-x, var(--canopy);
+    -webkit-mask: url("../ornament/arcade.svg") center top / 47px 22px repeat-x;
+    mask: url("../ornament/arcade.svg") center top / 47px 22px repeat-x;
+  }
+  .login-main { padding: 46px 20px 40px; }
+}
