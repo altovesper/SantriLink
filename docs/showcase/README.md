@@ -25,6 +25,7 @@ Data berasal dari seed tetap dan waktu demo dikunci di Sel, 22 Des 2026 pukul 20
 | `gerbang.png` | PWA gerbang: pemindai |
 | `dasbor-ponsel.png`, `piket-ponsel.png` | Web pengurus di lebar ponsel |
 | `landing-ponsel.png` | Landing di ponsel |
+| `demo.png` | Demo tiga layar di 1920 × 1080: ponsel wali, laptop pengurus, ponsel gerbang |
 
 ## Mengambil ulang
 

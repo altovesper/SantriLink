@@ -166,7 +166,7 @@ go run ./cmd/santrilink    # http://localhost:8790
 go test ./...              # uji RLS jalan bila SANTRILINK_TEST_OWNER dan SANTRILINK_TEST_APP diisi
 ```
 
-Masuk sebagai pengurus, wali, atau petugas gerbang dari halaman Masuk. Waktu demo dikunci di Sel, 22 Des 2026 pukul 20.15 WIB; jalankan dengan `-live-clock` untuk memakai jam sungguhan.
+Buka `/demo` untuk melihat ponsel wali, laptop pengurus, dan ponsel gerbang berdampingan; tiap layar masuk sebagai orangnya sendiri, jadi satu surat izin bisa diikuti dari pengajuan sampai dipindai. Atau masuk sebagai satu peran dari halaman Masuk. Waktu demo dikunci di Sel, 22 Des 2026 pukul 20.15 WIB; jalankan dengan `-live-clock` untuk memakai jam sungguhan.
 
 Setelah mengubah templat atau kueri: `templ generate` dan `sqlc generate`. Alat pengembangan (aset vendor, ikon, tangkapan layar) ada di `tools/` dan butuh Node.
 
