@@ -812,3 +812,16 @@ html { overflow-x: clip; }
   .pgrid-paged table.duty { min-width: 640px; }
   .pgrid-count { display: none; }
 }
+
+/* The office pages sit on the same serambi lattice as the landing, faint
+   enough that cards stay the brightest thing, strongest at the edges where
+   there is no content. */
+body.app { position: relative; isolation: isolate; }
+body.app::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: url("../ornament/lattice-olive.svg") 0 0 / 56px 56px;
+  opacity: .55;
+  -webkit-mask: linear-gradient(90deg, #000, transparent 18%, transparent 82%, #000), linear-gradient(#000, transparent 40%);
+  mask: linear-gradient(90deg, #000, transparent 18%, transparent 82%, #000), linear-gradient(#000, transparent 40%);
+}
+@media print { body.app::before { display: none; } }
