@@ -78,7 +78,27 @@ body.l { background: var(--paper); }
 .day-line span[hidden] { display: none; }
 .day-line span { display: block; animation: line-in 520ms var(--ease) both; }
 @keyframes line-in { from { opacity: 0; transform: translateY(6px); } }
-.day-cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 24px; }
+.day-cta { display: flex; gap: 14px; justify-content: center; align-items: stretch; flex-wrap: wrap; margin-top: 28px; }
+.day-cta > .btn { min-height: 52px; padding: 0 26px; font-size: 15.5px; gap: 10px; box-shadow: 0 10px 24px -14px rgba(0,0,0,.6); }
+.day-cta svg { width: 18px; height: 18px; flex: none; }
+/* The two quieter ways in share one outlined pill-free group. */
+.day-cta-alt { display: flex; border: 1px solid rgba(244, 239, 227, .38); border-radius: var(--r); overflow: hidden; background: rgba(14, 18, 8, .28); }
+.day-cta-alt a {
+  display: inline-flex; align-items: center; gap: 9px; min-height: 52px; padding: 0 22px;
+  color: var(--paper); font-size: 15px; font-weight: 600; text-decoration: none;
+  transition: background var(--fast) var(--ease);
+}
+.day-cta-alt a + a { border-left: 1px solid rgba(244, 239, 227, .24); }
+.day-cta-alt a:hover { background: rgba(255, 255, 255, .08); }
+.day-cta-alt a:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+.day-cta-alt svg { color: #E2B550; }
+@media (max-width: 640px) {
+  .day-cta { flex-direction: column; align-items: stretch; max-width: 420px; margin-inline: auto; }
+  .day-cta > .btn { justify-content: center; }
+  .day-cta-alt { flex-direction: column; }
+  .day-cta-alt a { justify-content: center; min-height: 48px; }
+  .day-cta-alt a + a { border-left: 0; border-top: 1px solid rgba(244, 239, 227, .24); }
+}
 .day .btn.ghost { color: var(--paper); border-color: rgba(244, 239, 227, .42); background: transparent; }
 .day .btn.ghost:hover { background: rgba(255, 255, 255, .08); color: #fff; }
 
@@ -459,10 +479,10 @@ body.l { background: var(--paper); }
 .l-try > .l-in, .l-surfaces > .l-in { position: relative; }
 .l-try::before, .l-surfaces::before {
   content: ""; position: absolute; width: min(48vw, 720px); aspect-ratio: 1; pointer-events: none;
-  background: url("../ornament/lattice-ink.svg") 0 0 / 56px 56px; opacity: .5;
+  background: url("../ornament/lattice-olive.svg") 0 0 / 56px 56px; opacity: 1;
 }
-.l-try::before { top: 0; right: 0; -webkit-mask: radial-gradient(circle at 100% 0, #000, transparent 62%); mask: radial-gradient(circle at 100% 0, #000, transparent 62%); }
-.l-surfaces::before { bottom: 0; left: 0; -webkit-mask: radial-gradient(circle at 0 100%, #000, transparent 62%); mask: radial-gradient(circle at 0 100%, #000, transparent 62%); }
+.l-try::before { top: 0; right: 0; -webkit-mask: radial-gradient(circle at 100% 0, #000 10%, transparent 70%); mask: radial-gradient(circle at 100% 0, #000 10%, transparent 70%); }
+.l-surfaces::before { bottom: 0; left: 0; -webkit-mask: radial-gradient(circle at 0 100%, #000 10%, transparent 70%); mask: radial-gradient(circle at 0 100%, #000 10%, transparent 70%); }
 .l-try h2::after, .l-surfaces h2::after {
   content: ""; display: block; width: 22px; height: 22px; margin-top: 18px;
   background: url("../brand-mark.svg") center / contain no-repeat;
