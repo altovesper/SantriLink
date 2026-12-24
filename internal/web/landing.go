@@ -41,6 +41,61 @@ func (s *Server) landing(w http.ResponseWriter, r *http.Request) {
 		if err != nil {
 			return err
 		}
+		// The hero's day: a permit at noon, late returns at maghrib, tonight's
+		// duty with its reason. All read from the same tables as the app.
+		approved, err := q.ListLeaves(ctx, sqlc.ListLeavesParams{Statuses: []string{"approved"}, Lim: 1})
+		if err != nil {
+			return err
+		}
+		if len(approved) > 0 {
+			l := approved[0]
+			d.Day.Permit = templates.ScenePermit{
+				Name: l.SantriName, Room: l.RoomName, Kind: l.TypeName, Pickup: l.PickupPerson,
+				Depart: ui.DayMonth(l.DepartAt) + ", " + ui.Clock(l.DepartAt),
+				Return: ui.DayMonth(l.ReturnDueAt) + ", " + ui.Clock(l.ReturnDueAt),
+			}
+		}
+		out, err := q.ListLeaves(ctx, sqlc.ListLeavesParams{Statuses: []string{"out"}, Lim: 100})
+		if err != nil {
+			return err
+		}
+		now := s.now()
+		slices.SortFunc(out, func(a, b sqlc.ListLeavesRow) int { return a.ReturnDueAt.Compare(b.ReturnDueAt) })
+		for _, l := range out {
+			if l.ReturnDueAt.Before(now) && len(d.Day.Late) < 3 {
+				d.Day.Late = append(d.Day.Late, templates.SceneLate{
+					Name: l.SantriName, Room: l.RoomName, Due: ui.Clock(l.ReturnDueAt),
+					LateBy: ui.Minutes(int(now.Sub(l.ReturnDueAt).Minutes())),
+				})
+			}
+		}
+		w, err := loadWorld(ctx, q, today, 1)
+		if err != nil {
+			return err
+		}
+		tonight, err := q.TonightDuty(ctx, today.Time())
+		if err != nil {
+			return err
+		}
+		for _, c := range tonight {
+			if c.SantriID == nil || len(d.Day.Duty) >= 5 {
+				continue
+			}
+			d.Day.Duty = append(d.Day.Duty, templates.SceneDuty{
+				Room: c.RoomName, Name: c.SantriName,
+				Reason: ui.Reason(duty.ReasonCode(c.ReasonCode), c.ReasonFacts, c.SantriName, w.name),
+				Count:  c.ReasonFacts.Count, Since: c.ReasonFacts.DaysSinceLast,
+			})
+		}
+		if d.Day.Figures, err = figures(ctx, q); err != nil {
+			return err
+		}
+		d.Day.Date = ui.Date(now)
+		d.Day.Start = now.UnixMilli()
+		d.Rooms = len(rooms)
+		d.Santri = int(santri)
+		d.Nights = len(hist)
+		d.Spread = worst
 		d.Figs = []templates.LandingFig{
 			{Value: ui.Number(len(rooms)), Label: "kamar"},
 			{Value: ui.Number(int(santri)), Label: "santri mukim"},
@@ -71,7 +126,7 @@ var simRoom = []struct {
 // santri marked as on leave for the whole week.
 func simulate(away []string) templates.Sim {
 	start := seed.Today.AddDays(1)
-	in := duty.Input{Rooms: []duty.Room{{ID: "kamar", Name: "Kamar Contoh"}}, Start: start, Days: 7, CountFrom: start.AddDays(-30)}
+	in := duty.Input{Rooms: []duty.Room{{ID: "kamar", Name: "Kamar Zaid"}}, Start: start, Days: 7, CountFrom: start.AddDays(-30)}
 	names := map[string]string{}
 	var out templates.Sim
 	for _, sn := range simRoom {

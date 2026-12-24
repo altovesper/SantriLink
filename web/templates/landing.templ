@@ -21,10 +21,32 @@ type Sim struct {
 
 type LandingFig struct{ Value, Label string }
 
+type ScenePermit struct{ Name, Room, Kind, Pickup, Depart, Return string }
+type SceneLate struct{ Name, Room, Due, LateBy string }
+type SceneDuty struct {
+	Room, Name, Reason string
+	Count, Since       int
+}
+
+// Day is the hero: one pondok day in three scenes, read from the database.
+type Day struct {
+	Date    string
+	Start   int64
+	Figures Figures
+	Permit ScenePermit
+	Late   []SceneLate
+	Duty   []SceneDuty
+}
+
 type Landing struct {
 	Pesantren string
 	Figs      []LandingFig
 	Sim       Sim
+	Day       Day
+	Rooms     int
+	Santri    int
+	Nights    int
+	Spread    int
 }
 
 templ LandingPage(d Landing) {
@@ -32,9 +54,10 @@ templ LandingPage(d Landing) {
 	<html lang="id">
 		<head>
 			@Head("SantriLink · Kepengurusan pondok yang tenang")
-			<meta name="description" content="Piket malam yang adil dan bisa dijelaskan, surat izin QR yang dipindai di gerbang, dan kabar langsung untuk wali santri. Proyek SCRIPTA Team."/>
+			<meta name="description" content="Piket malam yang adil dan bisa dijelaskan, surat izin QR yang dipindai di gerbang, dan kabar langsung untuk wali santri. Dibangun oleh SCRIPTA Team."/>
 			<link rel="stylesheet" href={ asset("css/landing.css") }/>
 			<script src={ asset("vendor/htmx.min.js") } defer></script>
+			<script src={ asset("js/landing.js") } defer></script>
 		</head>
 		<body class="l">
 			<header class="l-top">
@@ -47,99 +70,61 @@ templ LandingPage(d Landing) {
 						<a href="#fitur">Fitur</a>
 						<a href="#coba">Coba piket</a>
 						<a href="#cara-kerja">Cara kerja</a>
-						<a class="btn" href="/masuk">Buka demo</a>
+						<a class="btn gold" href="/masuk">Buka demo</a>
 					</nav>
 				</div>
 			</header>
 			<main>
-				<section class="l-hero">
-					<div class="l-in l-hero-in">
-						<div>
-							<span class="eyebrow">Proyek SCRIPTA Team · administrasi pesantren</span>
-							<h1>Piket yang bisa dijelaskan. Izin yang bisa dipindai.</h1>
-							<p class="l-lead">Jadwal piket malam yang disusun manual mudah dituduh pilih kasih, izin keluar masih di kertas, dan wali tidak tahu kapan anaknya keluar atau kembali. SantriLink merapikan ketiganya dalam satu sistem yang tenang.</p>
-							<div class="l-cta">
-								<a class="btn lg" href="/masuk">
-									Buka demo
-									@Icon("arrow-right")
-								</a>
-								<a class="btn ghost lg" href="#coba">Coba mesin piket</a>
-							</div>
-						</div>
-						<figure class="l-shot l-hero-shot">
-							<img src="/static/shots/dasbor.jpg" width="1440" height="900" alt="Dasbor pengurus: 75 santri di pondok, 5 izin di luar, 3 terlambat kembali, antrean izin, dan piket malam ini."/>
-						</figure>
+				@DayHero(d)
+				@Ledger(d)
+				<section class="l-sec" id="fitur" aria-labelledby="fitur-judul">
+					<div class="l-in">
+						<h2 id="fitur-judul">Tiga pekerjaan yang paling menyita waktu pengurus.</h2>
+						@feature("Piket malam yang adil dan bisa dijelaskan",
+							"Satu santri per kamar setiap malam. Mesin memilih yang paling sedikit piket dalam 30 hari, lalu yang paling lama tidak piket, dan melewati santri yang izin, sakit, atau piket semalam. Klik satu nama untuk membaca alasannya dalam kalimat, lengkap dengan angka. Pengurus tetap bisa mengganti petugas; sistem memeriksa bentrok dan mencatat siapa yang mengubah.",
+							"/static/shots/piket.jpg", "Grid piket 12 kamar kali 14 malam dengan panel alasan untuk Fikri Munawar.")
+						@feature("Surat izin QR yang bertanda tangan",
+							"Wali mengajukan izin dari ponsel. Musyrif menyetujui, pengasuh menyetujui izin pulang, lalu surat izin QR terbit dengan tanda tangan Ed25519. Ponsel gerbang memeriksa tanda tangan itu sendiri, jadi tetap jalan ketika sinyal hilang. Yang terlambat kembali tercatat menitnya, dan wali langsung dikabari.",
+							"/static/shots/izin.jpg", "Antrean izin dengan rincian izin pulang Ahmad Fauzi dan surat izin QR.")
+						@feature("Dasbor yang bergerak sendiri",
+							"Begitu santri dipindai di gerbang atau izin diputuskan, angka di pondok, izin, dan terlambat di layar pengurus berubah tanpa memuat ulang. Laporan bulanan siap cetak untuk rapat dengan pengasuh.",
+							"/static/shots/dasbor.jpg", "Dasbor pengurus: santri di pondok, izin di luar, yang terlambat kembali, antrean izin, dan piket malam ini.")
 					</div>
 				</section>
-				<section class="l-figs">
+				<section class="l-sec l-surfaces" aria-labelledby="permukaan-judul">
 					<div class="l-in">
-						<p class="eyebrow">Angka dari data contoh { d.Pesantren }, bukan klaim pengguna</p>
-						<dl>
-							for _, f := range d.Figs {
-								<div><dt>{ f.Label }</dt><dd class="num">{ f.Value }</dd></div>
-							}
-						</dl>
-					</div>
-				</section>
-				<section class="l-sec" id="fitur">
-					<div class="l-in">
-						<span class="eyebrow">Yang bisa dilakukan</span>
-						<h2>Tiga pekerjaan yang paling menyita waktu pengurus.</h2>
-						<article class="l-feat">
-							<div>
-								<h3>Piket malam yang adil dan bisa dijelaskan</h3>
-								<p>Satu santri per kamar setiap malam. Mesin memilih yang paling sedikit piket dalam 30 hari, lalu yang paling lama tidak piket, dan melewati santri yang izin, sakit, atau piket semalam. Klik satu nama untuk melihat alasannya dalam kalimat, lengkap dengan angka.</p>
-								<p class="muted">Pengurus tetap bisa mengganti petugas; sistem memeriksa bentrok dan mencatat siapa yang mengubah.</p>
-							</div>
-							<figure class="l-shot"><img src="/static/shots/piket.jpg" width="1440" height="900" loading="lazy" alt="Grid piket 12 kamar × 14 malam dengan panel alasan untuk Fikri Munawar."/></figure>
-						</article>
-						<article class="l-feat flip">
-							<div>
-								<h3>Surat izin QR yang bertanda tangan</h3>
-								<p>Wali mengajukan izin dari ponsel. Musyrif menyetujui, pengasuh menyetujui izin pulang, lalu surat izin QR terbit dengan tanda tangan Ed25519. Ponsel gerbang memeriksa tanda tangan itu sendiri, jadi tetap jalan ketika sinyal hilang.</p>
-								<p class="muted">Yang terlambat kembali tercatat menitnya, dan wali langsung dikabari.</p>
-							</div>
-							<figure class="l-shot"><img src="/static/shots/izin.jpg" width="1440" height="900" loading="lazy" alt="Antrean izin dengan rincian izin pulang dan surat izin QR."/></figure>
-						</article>
-						<article class="l-feat">
-							<div>
-								<h3>Dasbor yang bergerak sendiri</h3>
-								<p>Begitu santri dipindai di gerbang atau izin diputuskan, angka di pondok, izin, dan terlambat di layar pengurus berubah tanpa memuat ulang. Laporan bulanan siap cetak untuk rapat dengan pengasuh.</p>
-							</div>
-							<figure class="l-shot"><img src="/static/shots/laporan.jpg" width="1440" height="900" loading="lazy" alt="Laporan bulanan Desember 2026: izin dipakai, kembali tepat waktu, keterlambatan, keadilan piket."/></figure>
-						</article>
-					</div>
-				</section>
-				<section class="l-sec l-surfaces">
-					<div class="l-in">
-						<span class="eyebrow">Siapa memakai apa</span>
-						<h2>Web untuk yang di meja, ponsel untuk yang bergerak.</h2>
+						<h2 id="permukaan-judul">Web untuk yang di meja, ponsel untuk yang bergerak.</h2>
 						<div class="l-surface-grid">
 							<div class="l-surface-text">
 								<h3>Web pengurus</h3>
-								<p>Pengurus, musyrif, dan pengasuh bekerja di laptop kantor: piket, izin, data santri, laporan. Padat informasi, pintasan papan ketik <span class="kbd">/</span> untuk cari.</p>
+								<p>Ustadz Fauzan, musyrif, dan pengasuh bekerja di laptop kantor: piket, izin, data santri, laporan. Padat informasi, dengan pintasan papan ketik <span class="kbd">/</span> untuk cari.</p>
 								<h3>PWA wali</h3>
-								<p>Ibu dan bapak santri mengajukan izin, menyimpan surat izin QR, dan menerima kabar keluar dan kembali. Tanpa unduhan dari toko aplikasi.</p>
+								<p>Ibu Aminah, 200 km dari pondok, mengajukan izin, menyimpan surat izin QR, dan menerima kabar saat Ahmad keluar dan kembali. Tanpa unduhan dari toko aplikasi.</p>
 								<h3>PWA gerbang</h3>
-								<p>Petugas gerbang memindai surat izin dengan kamera ponsel. Tema gelap untuk pos jaga malam, antrean pindai saat sinyal hilang.</p>
+								<p>Kang Ujang memindai surat izin dengan kamera ponsel di pos jaga. Tema gelap untuk malam, antrean pindai saat sinyal hilang.</p>
 							</div>
-							<figure class="l-phone"><img src="/static/shots/wali.jpg" width="390" height="844" loading="lazy" alt="PWA wali: Ahmad Fauzi di pondok, izin pulang disetujui, surat izin QR."/><figcaption>Wali · 390 × 844</figcaption></figure>
-							<figure class="l-phone"><img src="/static/shots/gerbang.jpg" width="390" height="844" loading="lazy" alt="PWA gerbang bertema gelap dengan pemindai dan daftar surat izin aktif."/><figcaption>Gerbang · 390 × 844</figcaption></figure>
+							<figure class="l-phone"><img src="/static/shots/wali.jpg" width="390" height="844" loading="lazy" alt="PWA wali: Ahmad Fauzi di pondok, izin pulang disetujui, surat izin QR."/><figcaption>Beranda wali di ponsel Ibu Aminah</figcaption></figure>
+							<figure class="l-phone"><img src="/static/shots/gerbang.jpg" width="390" height="844" loading="lazy" alt="PWA gerbang bertema gelap dengan pemindai dan daftar surat izin aktif."/><figcaption>Pemindai di pos jaga Kang Ujang</figcaption></figure>
 						</div>
 					</div>
 				</section>
-				<section class="l-sec l-try" id="coba">
+				<section class="l-sec l-try" id="coba" aria-labelledby="coba-judul">
 					<div class="l-in">
-						<span class="eyebrow">Bukti · coba sendiri</span>
-						<h2>Satu kamar, tujuh malam. Tandai siapa yang izin.</h2>
-						<p class="l-lead">Mesin yang sama dengan aplikasinya berjalan di server setiap kali Anda mengubah pilihan. Perhatikan bagaimana bebannya tetap merata.</p>
+						<h2 id="coba-judul">Satu kamar, tujuh malam. Tandai siapa yang izin.</h2>
+						<p class="l-lead">Mesin yang sama dengan aplikasinya berjalan di server setiap kali Anda mengubah pilihan. Di Darul Khatam, mesin ini sudah mengatur { itoa(d.Nights) } malam piket untuk { itoa(d.Santri) } santri di { itoa(d.Rooms) } kamar selama 60 hari, dengan selisih terbesar { itoa(d.Spread) } piket di dalam satu kamar.</p>
 						@SimPanel(d.Sim)
 					</div>
 				</section>
-				<section class="l-sec" id="cara-kerja">
+				<section class="l-sec l-techsec" id="cara-kerja" aria-labelledby="cara-judul">
 					<div class="l-in">
-						<span class="eyebrow">Cara kerjanya</span>
-						<h2>Untuk pembaca teknis.</h2>
+						<h2 id="cara-judul">Cara kerjanya, untuk pembaca teknis.</h2>
+						<ol class="l-flow" aria-label="Jalur satu surat izin">
+							<li><b>Ponsel wali</b><span>PWA, antrean luring</span></li>
+							<li><b>Server Go</b><span>templ, htmx, SSE</span></li>
+							<li><b>Postgres</b><span>RLS per pondok dan peran</span></li>
+							<li><b>Tanda tangan</b><span>Ed25519 di server</span></li>
+							<li><b>Ponsel gerbang</b><span>WebCrypto, tanpa sinyal</span></li>
+						</ol>
 						<div class="l-tech">
 							<div>
 								<h3>Satu biner Go</h3>
@@ -160,26 +145,210 @@ templ LandingPage(d Landing) {
 						</div>
 					</div>
 				</section>
-				<section class="l-close">
-					<div class="l-in l-close-in">
-						<img class="scripta-mark lg" src="/static/scripta.png" alt="SCRIPTA"/>
-						<div>
-							<h2>Proyek SCRIPTA Team.</h2>
-							<p>SantriLink adalah proyek portofolio. Pondok, santri, dan wali di dalamnya fiktif; tidak ada pesan atau data yang dikirim ke pihak lain. Ingin sistem seperti ini untuk lembaga Anda?</p>
-						</div>
-						<a class="btn gold lg" href="https://scripta.web.id">scripta.web.id</a>
-					</div>
-				</section>
 			</main>
-			@Footer()
+			@LandingFooter()
 		</body>
 	</html>
+}
+
+templ feature(title, body, src, alt string) {
+	<article class="l-feat">
+		<div class="l-feat-text">
+			<h3>{ title }</h3>
+			<p>{ body }</p>
+		</div>
+		<figure class="l-shot">
+			<div class="l-shot-roof" aria-hidden="true"></div>
+			<img src={ src } width="1440" height="900" loading="lazy" alt={ alt }/>
+		</figure>
+	</article>
+}
+
+// DayHero: the serambi band carries the pondok's sky; under its arches a
+// live SantriLink window shows what the app is doing at that hour.
+templ DayHero(d Landing) {
+	<section class="day" data-scene="malam" aria-labelledby="day-judul">
+		<div class="day-band">
+			<div class="day-sky" aria-hidden="true">
+				<i class="sky sky-siang"></i>
+				<i class="sky sky-isya"></i>
+				<i class="sky sky-malam"></i>
+				<i class="sun"></i>
+				<i class="stars"></i>
+			</div>
+			<div class="day-copy">
+				<h1 id="day-judul">Piket yang bisa dijelaskan. Izin yang bisa dipindai.</h1>
+				<p class="day-line" aria-live="polite">
+					<span data-line="siang" hidden>Pukul 13.00 di gerbang: surat izin { d.Day.Permit.Name } dipindai Kang Ujang, dan tanda tangan pondok cocok tanpa sinyal.</span>
+					<span data-line="isya" hidden>Selepas isya: { itoa(len(d.Day.Late)) } santri melewati batas kembali, dan dasbor Ustadz Fauzan berubah sendiri.</span>
+					<span data-line="malam">Pukul 21.00: satu santri per kamar, dipilih mesin dengan alasan yang bisa dibaca siapa pun.</span>
+				</p>
+				<div class="day-cta">
+					<a class="btn gold lg" href="/masuk">Buka demo</a>
+					<a class="btn ghost lg" href="#coba">Coba mesin piket</a>
+				</div>
+				<div class="day-clock" role="group" aria-label="Jam pondok">
+					<div class="day-times">
+						<button type="button" data-go="siang" aria-pressed="false"><b>13.00</b><span>Gerbang dan izin</span></button>
+						<button type="button" data-go="isya" aria-pressed="false"><b>20.15</b><span>Terlambat kembali</span></button>
+						<button type="button" data-go="malam" aria-pressed="true"><b>21.00</b><span>Piket malam</span></button>
+						<i class="day-progress" aria-hidden="true"></i>
+					</div>
+					<button type="button" class="day-pause" data-pause hidden>Hentikan putaran</button>
+				</div>
+			</div>
+			<div class="day-arcade" aria-hidden="true"></div>
+		</div>
+		<div class="day-window-wrap">
+			<div class="win" role="img" aria-label="Tampilan SantriLink sesuai jam yang dipilih">
+				<div class="win-bar" aria-hidden="true">
+					<img src="/static/brand-mark.svg" alt=""/>
+					<b>SantriLink</b>
+					<span class="win-title" data-title="siang" hidden>Gerbang, pindai surat izin</span>
+					<span class="win-title" data-title="isya" hidden>Dasbor pengurus</span>
+					<span class="win-title" data-title="malam">Piket malam</span>
+					<span class="win-clock" data-clock={ itoa64(d.Day.Start) }>{ d.Day.Date }</span>
+				</div>
+				<div class="win-body">
+					<div class="pane pane-malam" data-for="malam">
+						<div class="pane-main">
+							<h3>Piket malam ini, { d.Day.Date }</h3>
+							<ol class="duty">
+								for i, t := range d.Day.Duty {
+									<li class={ templ.KV("on", i == 0) }><span>{ t.Room }</span><b>{ t.Name }</b></li>
+								}
+							</ol>
+						</div>
+						if len(d.Day.Duty) > 0 {
+							<div class="pane-side">
+								<h3>Kenapa { d.Day.Duty[0].Name }?</h3>
+								<dl class="facts">
+									<div><dt>Piket dalam 30 hari</dt><dd>{ itoa(d.Day.Duty[0].Count) }×</dd></div>
+									<div><dt>Terakhir piket</dt><dd>{ itoa(d.Day.Duty[0].Since) } hari lalu</dd></div>
+								</dl>
+								<p class="why">{ d.Day.Duty[0].Reason }</p>
+							</div>
+						}
+					</div>
+					<div class="pane pane-siang" data-for="siang">
+						<div class="pane-main">
+							<h3>Surat izin { d.Day.Permit.Kind }</h3>
+							<div class="pass">
+								<div class="pass-text">
+									<b>{ d.Day.Permit.Name }</b>
+									<span>{ d.Day.Permit.Room }</span>
+									<dl>
+										<div><dt>Keluar</dt><dd>{ d.Day.Permit.Depart }</dd></div>
+										<div><dt>Kembali paling lambat</dt><dd>{ d.Day.Permit.Return }</dd></div>
+									</dl>
+									<span class="pass-pickup">Dijemput { d.Day.Permit.Pickup }</span>
+								</div>
+								@passCode(d.Day.Permit.Name + d.Day.Permit.Depart)
+							</div>
+						</div>
+						<div class="pane-side verdict">
+							<p class="verdict-head">
+								@Icon("shield-check")
+								<b>Sah. { d.Day.Permit.Name } boleh keluar.</b>
+							</p>
+							<ul class="checks">
+								<li>
+									@Icon("check")
+									Tanda tangan pondok cocok
+								</li>
+								<li>
+									@Icon("check")
+									Masih dalam waktu izin
+								</li>
+								<li>
+									@Icon("check")
+									Belum pernah dipakai keluar
+								</li>
+							</ul>
+							<p class="muted-note">Diperiksa di ponsel Kang Ujang tanpa sinyal. Ibu Aminah langsung menerima kabar.</p>
+						</div>
+					</div>
+					<div class="pane pane-isya" data-for="isya">
+						<div class="pane-main">
+							<h3>Terlambat kembali</h3>
+							<ol class="late">
+								for _, l := range d.Day.Late {
+									<li><span><b>{ l.Name }</b><small>{ l.Room }, batas { l.Due }</small></span><em>{ l.LateBy }</em></li>
+								}
+							</ol>
+						</div>
+						<div class="pane-side">
+							<h3>Keadaan pondok</h3>
+							<dl class="figs">
+								<div><dt>Di pondok</dt><dd>{ itoa(d.Day.Figures.OnCampus) }</dd></div>
+								<div><dt>Sedang izin</dt><dd>{ itoa(d.Day.Figures.OnLeave) }</dd></div>
+								<div class="warn"><dt>Terlambat</dt><dd>{ itoa(d.Day.Figures.Late) }</dd></div>
+							</dl>
+							<p class="muted-note">Angka ini berubah sendiri begitu gerbang memindai santri yang kembali.</p>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+}
+
+// Ledger: the old way and the new, written like a page of the pondok's
+// register book.
+templ Ledger(d Landing) {
+	<section class="l-sec l-ledger" aria-labelledby="buku-judul">
+		<div class="l-in">
+			<h2 id="buku-judul">Dari buku piket dan kertas izin ke satu sistem yang tenang.</h2>
+			<div class="book">
+				<div class="book-head" aria-hidden="true"><span></span><span>Dulu, di buku</span><span>Sekarang, di SantriLink</span></div>
+				<div class="book-row">
+					<h3>Piket malam</h3>
+					<p class="old">Disusun tangan setiap pekan. Yang kebagian terlalu sering merasa dipilih kasih, dan tidak ada catatan untuk membuktikan sebaliknya.</p>
+					<p class="new">Dipilih mesin dari catatan 30 hari. Setiap nama punya alasan tertulis, dan selisih dalam satu kamar paling banyak satu.</p>
+				</div>
+				<div class="book-row">
+					<h3>Izin keluar</h3>
+					<p class="old">Kertas bertanda tangan yang mudah ditiru. Petugas gerbang ragu, apalagi malam hari saat pengurus sulit dihubungi.</p>
+					<p class="new">Surat izin QR bertanda tangan pondok. Ponsel gerbang memeriksanya sendiri, tetap jalan tanpa sinyal.</p>
+				</div>
+				<div class="book-row">
+					<h3>Kabar wali</h3>
+					<p class="old">Wali tahu anaknya keluar atau terlambat dari telepon pengurus, kalau sempat.</p>
+					<p class="new">Kabar keluar dan kembali tiba di ponsel wali saat santri dipindai di gerbang.</p>
+				</div>
+			</div>
+		</div>
+	</section>
+}
+
+templ LandingFooter() {
+	<footer class="l-foot">
+		<div class="l-in">
+			<div class="l-foot-call">
+				<img class="scripta-mark lg" src="/static/scripta.png" alt="SCRIPTA"/>
+				<div>
+					<h2>Mengurus pondok atau sekolah berasrama?</h2>
+					<p>SantriLink dibangun oleh SCRIPTA Team, dari kaidah piket dan alur izin sampai aplikasi di ponsel wali dan gerbang.</p>
+				</div>
+				<div class="l-foot-cta">
+					<a class="btn gold lg" href="https://scripta.web.id">Hubungi SCRIPTA</a>
+					<a class="btn ghost lg" href="/masuk">Buka demo</a>
+				</div>
+			</div>
+			<nav class="l-foot-cols" aria-label="Tautan">
+				<div><h3>Coba</h3><a href="/masuk">Masuk ke demo</a><a href="#coba">Mesin piket</a><a href="/gerbang">PWA gerbang</a></div>
+				<div><h3>Pelajari</h3><a href="#fitur">Fitur</a><a href="#cara-kerja">Cara kerja</a><a href="https://github.com/altovesper/SantriLink">Kode sumber</a></div>
+				<div><h3>Tentang</h3><a href="https://scripta.web.id">SCRIPTA Team</a><a href="https://scripta.web.id">scripta.web.id</a></div>
+			</nav>
+			<p class="l-foot-line">Dibangun oleh SCRIPTA Team, Desember 2026. Nama pondok, santri, wali, dan petugas di layar adalah karangan.</p>
+		</div>
+	</footer>
 }
 
 templ SimPanel(s Sim) {
 	<form class="sim" id="sim" hx-post="/simulasi" hx-trigger="change" hx-target="#sim" hx-swap="outerHTML">
 		<fieldset class="sim-who">
-			<legend>Penghuni Kamar Contoh · piket 30 hari terakhir</legend>
+			<legend>Penghuni Kamar Zaid, piket 30 hari terakhir</legend>
 			for _, p := range s.Santri {
 				<label class={ templ.KV("away", p.Away) }>
 					<input type="checkbox" name="izin" value={ p.ID } checked?={ p.Away }/>
