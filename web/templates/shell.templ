@@ -21,6 +21,13 @@ templ Head(title string) {
 	<link rel="icon" href="/static/brand-mark.svg" type="image/svg+xml"/>
 	<link rel="preload" href="/static/vendor/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin/>
 	<link rel="preload" href="/static/vendor/fonts/hanken-400.woff2" as="font" type="font/woff2" crossorigin/>
+	<script>
+		// Older builds registered the PWA worker for the whole site. Drop that
+		// registration so the landing and desk app always load from the network.
+		if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistrations().then((rs) => rs.forEach((r) => {
+			if (new URL(r.scope).pathname === '/') r.unregister().then(() => { if (navigator.serviceWorker.controller) location.reload(); });
+		}));
+	</script>
 	<link rel="stylesheet" href={ asset("css/tokens.css") }/>
 	<link rel="stylesheet" href={ asset("css/app.css") }/>
 }

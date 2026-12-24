@@ -1,7 +1,7 @@
 // Service worker for the wali and gate PWAs. Static files come from cache
 // first; pages and the gate key list come from the network first and fall
 // back to the last copy, so a pass or the scanner still opens without signal.
-const CACHE = 'santrilink-v1';
+const CACHE = 'santrilink-v2';
 const SHELL = ['/static/brand-mark.svg', '/static/icon-192.png'];
 
 self.addEventListener('install', (e) => {
@@ -9,6 +9,12 @@ self.addEventListener('install', (e) => {
 });
 
 self.addEventListener('activate', (e) => {
+  // A registration left over from older builds covered the whole site;
+  // retire it so only the /wali and /gerbang registrations remain.
+  if (new URL(self.registration.scope).pathname === '/') {
+    e.waitUntil(self.registration.unregister());
+    return;
+  }
   e.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
@@ -19,11 +25,15 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
+  if (new URL(self.registration.scope).pathname === '/') return;
   const phone = url.pathname.startsWith('/wali') || url.pathname.startsWith('/gerbang');
   if (url.pathname.startsWith('/static/')) {
     e.respondWith(
       caches.match(e.request).then((hit) => hit || fetch(e.request).then((res) => {
-        if (res.ok) caches.open(CACHE).then((c) => c.put(e.request, res.clone()));
+        if (res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put(e.request, copy));
+        }
         return res;
       })),
     );
