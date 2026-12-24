@@ -117,14 +117,29 @@ templ RosterPage(d Roster) {
 		</div>
 		<div class="roster-wrap">
 			<div style="min-width:0">
-				<section class="panel">
+				<section class="panel" data-pgrid>
+					<div class="pgrid-bar" data-pgrid-bar hidden>
+						<div class="pgrid-nav" aria-label="Pilih pekan">
+							<button class="btn ghost sm icon" type="button" data-pg="week:-1" aria-label="Pekan sebelumnya">
+								@Icon("chevron-left")
+							</button>
+							<span class="pgrid-label" data-pg-week aria-live="polite"></span>
+							<button class="btn ghost sm icon" type="button" data-pg="week:1" aria-label="Pekan berikutnya">
+								@Icon("chevron-right")
+							</button>
+						</div>
+						<button class="btn ghost sm" type="button" data-pg="full" aria-pressed="false">
+							@IconC("calendar-range", "i-sm")
+							<span data-pg-full-label>Lihat kalender penuh</span>
+						</button>
+					</div>
 					<div class="grid-scroll">
 						<table class="duty">
 							<thead>
 								<tr>
 									<th class="room" scope="col"><span class="eyebrow">Kamar</span></th>
 									for _, h := range d.Days {
-										<th scope="col" class={ templ.KV("today", h.Today) }>
+										<th scope="col" class={ templ.KV("today", h.Today) } data-day={ h.Weekday + " " + h.Day }>
 											{ h.Weekday }
 											<b>{ h.Day }</b>
 										</th>
@@ -171,7 +186,16 @@ templ RosterPage(d Roster) {
 								diganti manual
 							</span>
 						</div>
-						<span style="margin-left:auto">{ itoa(d.Gaps) } celah dan { itoa(d.Changes) } perubahan manual</span>
+						<span class="pgrid-rows" data-pgrid-rows hidden>
+							<span data-pg-rows></span>
+							<button class="btn ghost sm icon" type="button" data-pg="rows:-1" aria-label="Kamar sebelumnya">
+								@Icon("chevron-left")
+							</button>
+							<button class="btn ghost sm icon" type="button" data-pg="rows:1" aria-label="Kamar berikutnya">
+								@Icon("chevron-right")
+							</button>
+						</span>
+						<span class="pgrid-count">{ itoa(d.Gaps) } celah dan { itoa(d.Changes) } perubahan manual</span>
 					</div>
 				</section>
 				@Ornament()

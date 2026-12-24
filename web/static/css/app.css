@@ -783,3 +783,32 @@ html { overflow-x: clip; }
   }
   .login-main { padding: 46px 20px 40px; }
 }
+
+/* Piket grid in pages: seven nights and five rooms at a time, with a
+   switch to the whole two-week calendar. Without JavaScript the full grid shows. */
+.pgrid-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.pgrid-nav { display: flex; align-items: center; gap: 10px; }
+.pgrid-label { min-width: 190px; text-align: center; font: 600 15px var(--display); color: var(--olive-deep); }
+.btn.sm { min-height: 34px; padding: 6px 12px; font-size: 13.5px; gap: 6px; }
+.btn.icon { width: 34px; padding: 0; justify-content: center; }
+.btn.sm svg { width: 16px; height: 16px; }
+.btn[disabled] { opacity: .4; cursor: default; pointer-events: none; }
+.btn.ghost[aria-pressed="true"] { background: var(--olive-wash); color: var(--olive-deep); border-color: var(--olive); }
+.pgrid-rows { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; font-size: 13.5px; color: var(--muted); }
+.pgrid-rows > span { margin-right: 6px; font-variant-numeric: tabular-nums; }
+.pgrid-count { margin-left: auto; }
+.pgrid-rows:not([hidden]) + .pgrid-count { margin-left: 16px; padding-left: 16px; border-left: 1px solid var(--line); }
+.pg-off { display: none; }
+.pgrid-paged table.duty { min-width: 0; }
+.pgrid-paged .duty td { height: 64px; }
+.pgrid-paged .duty th.room { width: 168px; padding: 0 14px; font-size: 14px; }
+.pgrid-paged .duty thead th { padding: 10px 4px; }
+.pgrid-paged .duty thead th b { font-size: 17px; }
+.pgrid-paged .cell { padding: 6px 10px; font-size: 14px; }
+.pgrid-paged .cell small { font-size: 12px; }
+@media (max-width: 760px) {
+  .pgrid-bar { flex-wrap: wrap; }
+  .pgrid-label { min-width: 0; flex: 1; }
+  .pgrid-paged table.duty { min-width: 640px; }
+  .pgrid-count { display: none; }
+}
