@@ -452,3 +452,18 @@ body.l { background: var(--paper); }
   .sky, .sun, .stars, .pane, .day-line span { transition: none !important; animation: none !important; }
 }
 .l-surface-cta { margin-top: 28px; }
+
+/* Quiet sections get one small accent each: a corner of lattice that fades
+   into the paper, nothing more. */
+.l-try, .l-surfaces { position: relative; overflow: hidden; }
+.l-try > .l-in, .l-surfaces > .l-in { position: relative; }
+.l-try::before, .l-surfaces::before {
+  content: ""; position: absolute; width: min(48vw, 720px); aspect-ratio: 1; pointer-events: none;
+  background: url("../ornament/lattice-ink.svg") 0 0 / 56px 56px; opacity: .5;
+}
+.l-try::before { top: 0; right: 0; -webkit-mask: radial-gradient(circle at 100% 0, #000, transparent 62%); mask: radial-gradient(circle at 100% 0, #000, transparent 62%); }
+.l-surfaces::before { bottom: 0; left: 0; -webkit-mask: radial-gradient(circle at 0 100%, #000, transparent 62%); mask: radial-gradient(circle at 0 100%, #000, transparent 62%); }
+.l-try h2::after, .l-surfaces h2::after {
+  content: ""; display: block; width: 22px; height: 22px; margin-top: 18px;
+  background: url("../brand-mark.svg") center / contain no-repeat;
+}

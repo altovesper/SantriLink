@@ -70,7 +70,7 @@ templ LandingPage(d Landing) {
 						<a href="#fitur">Fitur</a>
 						<a href="#coba">Coba piket</a>
 						<a href="#cara-kerja">Cara kerja</a>
-						<a class="btn gold" href="/demo">Buka demo</a>
+						<a class="btn gold" href="/masuk">Buka demo</a>
 					</nav>
 				</div>
 			</header>
@@ -225,8 +225,18 @@ templ DayHero(d Landing) {
 					<span data-line="malam">Pukul 21.00: satu santri per kamar, dipilih mesin dengan alasan yang bisa dibaca siapa pun.</span>
 				</p>
 				<div class="day-cta">
-					<a class="btn gold lg" href="/demo">Coba demo tiga layar</a>
-					<a class="btn ghost lg" href="#coba">Coba mesin piket</a>
+					<a class="btn gold lg" href="/demo">
+						@Icon("monitor-smartphone")
+						Coba demo tiga layar
+					</a>
+					<a class="btn ghost lg" href="#coba">
+						@Icon("moon-star")
+						Coba mesin piket
+					</a>
+					<a class="btn ghost lg" href="/masuk">
+						@Icon("users")
+						Masuk sebagai satu peran
+					</a>
 				</div>
 				<div class="day-clock" role="group" aria-label="Jam pondok">
 					<div class="day-times">
@@ -416,8 +426,8 @@ templ LandingFooter() {
 			<div class="l-foot-call">
 				<img class="scripta-mark lg" src="/static/scripta.png" alt="SCRIPTA"/>
 				<div>
-					<h2>Mengurus pondok atau sekolah berasrama?</h2>
-					<p>SantriLink dibangun oleh SCRIPTA Team, dari kaidah piket dan alur izin sampai aplikasi di ponsel wali dan gerbang.</p>
+					<h2>Alur di lembaga Anda masih berjalan di atas kertas?</h2>
+					<p>SCRIPTA Team merancang dan membangun SantriLink dari nol: memetakan alurnya, menyusun data, merancang tampilan, sampai web dan aplikasi ponsel yang bisa Anda coba di halaman ini. Ceritakan cara kerja lembaga Anda, dan kami bangun sistem yang pas untuknya.</p>
 				</div>
 				<div class="l-foot-cta">
 					<a class="btn gold lg" href="https://scripta.web.id">Hubungi SCRIPTA</a>

@@ -1,7 +1,7 @@
 // The landing's day: three scenes of the pondok, switched by the pondok
-// clock. The tour moves on by itself, holds while the pointer is over the
-// scene, stops for good once someone picks an hour or presses the button,
-// and never starts under reduced motion.
+// clock. The tour moves on by itself and stops for good once someone picks
+// an hour or presses the pause button. Under reduced motion it still
+// advances, but the scenes swap without transitions (see the CSS).
 (() => {
   const day = document.querySelector('.day');
   if (!day) return;
@@ -9,7 +9,6 @@
   const SCENES = { siang: [13, 0], isya: [20, 15], malam: [21, 0] };
   const ORDER = ['malam', 'siang', 'isya'];
   const STEP = 7000;
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const clock = day.querySelector('[data-clock]');
   const buttons = [...day.querySelectorAll('[data-go]')];
@@ -21,9 +20,7 @@
 
   let scene = day.dataset.scene || 'malam';
   let started = performance.now();
-  let touring = !reduced;
-  let held = false;
-  let heldAt = 0;
+  let touring = true;
   let visible = true;
 
   const two = (n) => String(n).padStart(2, '0');
@@ -56,8 +53,7 @@
 
   function loop() {
     if (touring && visible && !document.hidden) {
-      if (held) started += performance.now() - heldAt, heldAt = performance.now();
-      else if (performance.now() - started >= STEP) show(ORDER[(ORDER.indexOf(scene) + 1) % ORDER.length]);
+      if (performance.now() - started >= STEP) show(ORDER[(ORDER.indexOf(scene) + 1) % ORDER.length]);
     }
     tick();
   }
@@ -81,10 +77,7 @@
     pause.setAttribute('aria-pressed', 'true');
   });
 
-  const top = day;
-  top.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { held = true; heldAt = performance.now(); } });
-  top.addEventListener('pointerleave', () => { held = false; });
-  new IntersectionObserver((es) => { visible = es.some((e) => e.isIntersecting); }).observe(top);
+  new IntersectionObserver((es) => { visible = es.some((e) => e.isIntersecting); }).observe(day);
 
   show(scene);
   setInterval(loop, 250);
