@@ -1,0 +1,7 @@
+@santrilink host santrilink.scripta.web.id
+handle @santrilink {
+	# Server-Sent Events need unbuffered responses.
+	reverse_proxy 127.0.0.1:8790 {
+		flush_interval -1
+	}
+}
