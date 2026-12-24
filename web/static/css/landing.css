@@ -84,8 +84,7 @@ body.l { background: var(--paper); }
 .l-close-in { display: grid; grid-template-columns: auto 1fr auto; gap: 28px; align-items: center; }
 .l-close h2 { color: var(--sheet); margin: 0 0 6px; font-size: 28px; }
 .l-close p { margin: 0; color: rgba(255,252,245,.8); max-width: 62ch; line-height: 1.6; }
-.scripta-tile.lg { width: 72px; height: 72px; }
-.scripta-tile.lg img { width: 52px; height: 52px; }
+.scripta-mark.lg { width: 56px; }
 
 @media (max-width: 1023px) {
   .l-hero-in, .l-feat, .sim, .sim-out { grid-template-columns: 1fr; }
