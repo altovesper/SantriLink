@@ -55,6 +55,20 @@ templ LandingPage(d Landing) {
 		<head>
 			@Head("SantriLink · Kepengurusan pondok yang tenang")
 			<meta name="description" content="Piket malam yang adil dan bisa dijelaskan, surat izin QR yang dipindai di gerbang, dan kabar langsung untuk wali santri. Dibangun oleh SCRIPTA Team."/>
+			<link rel="canonical" href="https://santrilink.scripta.web.id/"/>
+			<meta name="author" content="SCRIPTA Team"/>
+			<meta property="og:type" content="website"/>
+			<meta property="og:locale" content="id_ID"/>
+			<meta property="og:site_name" content="SantriLink"/>
+			<meta property="og:url" content="https://santrilink.scripta.web.id/"/>
+			<meta property="og:title" content="SantriLink · Kepengurusan pondok yang tenang"/>
+			<meta property="og:description" content="Piket malam yang adil dan bisa dijelaskan, surat izin QR yang dipindai di gerbang, dan kabar langsung untuk wali santri. Dibangun oleh SCRIPTA Team."/>
+			<meta property="og:image" content="https://santrilink.scripta.web.id/static/og.jpg"/>
+			<meta property="og:image:width" content="1200"/>
+			<meta property="og:image:height" content="630"/>
+			<meta name="twitter:card" content="summary_large_image"/>
+			<meta name="twitter:image" content="https://santrilink.scripta.web.id/static/og.jpg"/>
+			@templ.Raw(`<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "SantriLink", "url": "https://santrilink.scripta.web.id/", "description": "Piket malam yang adil dan bisa dijelaskan, surat izin QR yang dipindai di gerbang, dan kabar langsung untuk wali santri. Dibangun oleh SCRIPTA Team.", "applicationCategory": "BusinessApplication", "operatingSystem": "Web, Android, iOS", "inLanguage": "id", "image": "https://santrilink.scripta.web.id/static/og.jpg", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "IDR"}, "creator": {"@type": "Organization", "name": "SCRIPTA Team", "url": "https://scripta.web.id"}}</script>`)
 			<link rel="stylesheet" href={ asset("css/landing.css") }/>
 			<script src={ asset("vendor/htmx.min.js") } defer></script>
 			<script src={ asset("js/landing.js") } defer></script>
