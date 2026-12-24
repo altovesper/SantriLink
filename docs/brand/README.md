@@ -54,4 +54,4 @@ Fraunces untuk judul, Hanken Grotesk untuk isi dan tombol, IBM Plex Mono untuk l
 
 ## Logo pesantren contoh
 
-Pondok Contoh Nusantara di data demo fiktif dan sengaja tidak diberi logo sendiri; aplikasi hanya menuliskan namanya. Semua aset di folder ini digambar sendiri oleh SCRIPTA Team.
+Pondok Pesantren Darul Khatam di data demo fiktif dan sengaja tidak diberi logo sendiri; aplikasi hanya menuliskan namanya. Semua aset di folder ini digambar sendiri oleh SCRIPTA Team.

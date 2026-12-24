@@ -23,6 +23,7 @@ const shots = [
   ['gerbang', 'ujang', '/gerbang', phone, 2],
   ['landing', null, '/', web, 1],
   ['landing-ponsel', null, '/', phone, 2],
+  ['demo', null, '/demo', { width: 1920, height: 1080 }, 1],
 ];
 
 const outApp = '../web/static/shots';
@@ -44,10 +45,10 @@ for (const [name, login, path, viewport, scale] of shots) {
   }
   await page.goto(base + path, { waitUntil: 'networkidle' });
   await page.evaluate(() => document.fonts.ready);
-  await page.waitForTimeout(300);
+  await page.waitForTimeout(name === 'demo' ? 2500 : 300);
   // Landing images on the site; full pages for the docs. Phone views of
   // the desk app are for the docs only.
-  if (!name.startsWith('landing') && !name.endsWith('-ponsel')) {
+  if (!name.startsWith('landing') && !name.endsWith('-ponsel') && name !== 'demo') {
     await page.screenshot({ path: `${outApp}/${name}.jpg`, type: 'jpeg', quality: 82 });
   }
   await page.screenshot({ path: `${outDocs}/${name}.png`, fullPage: name.startsWith('landing') || name === 'laporan' });

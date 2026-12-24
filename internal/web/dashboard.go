@@ -27,7 +27,7 @@ func (s *Server) shell(r *http.Request, q *sqlc.Queries, active, title, crumb st
 	return templates.Shell{
 		Title: title, Active: active, Crumb: crumb,
 		UserName: sess.Name, UserRole: ui.Role(sess.Role),
-		Pesantren: s.pesantren.Name, Clock: s.clock(), Waiting: int(n),
+		Pesantren: s.pesantren.Name, Clock: s.clock(), ClockStart: strconv.FormatInt(s.now().UnixMilli(), 10), Waiting: int(n),
 		Waktu: ui.Waktu(s.now()),
 	}
 }
@@ -87,7 +87,7 @@ func leaveRow(l sqlc.ListLeavesRow, now interface{ Unix() int64 }) templates.Lea
 	}
 	return templates.LeaveRow{
 		ID: l.ID.String(), Name: l.SantriName, Room: l.RoomName, Type: l.TypeName,
-		When: ui.DayMonth(l.DepartAt) + " · " + ui.Clock(l.DepartAt), Status: st.Label(), Tone: st.Tone(), Next: next,
+		When: ui.DayMonth(l.DepartAt) + ", " + ui.Clock(l.DepartAt), Status: st.Label(), Tone: st.Tone(), Next: next,
 	}
 }
 

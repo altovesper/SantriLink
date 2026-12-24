@@ -204,3 +204,56 @@ body.m-dark { background: #0E110B; }
 .m-guard.is-late .m-guard-icon { background: var(--late-wash); color: var(--late); }
 .m-guard.is-no { border-left-color: var(--no); }
 .m-guard.is-no .m-guard-icon { background: var(--no-wash); color: var(--no); }
+
+/* Desktop: the phone app sits in a phone frame beside a short explainer,
+   so a laptop visitor sees what the person at the gate or the guardian sees.
+   On a real phone the stage is hidden and the app fills the screen. */
+.m-stage { display: none; }
+@media (min-width: 1024px) and (min-height: 680px) {
+  body.m {
+    display: grid; grid-template-columns: minmax(0, 520px) auto; justify-content: center; align-items: center;
+    gap: clamp(48px, 6vw, 112px); min-height: 100vh; padding: 32px clamp(20px, 5vw, 96px);
+    background:
+      radial-gradient(ellipse at 70% 40%, rgba(201,150,43,.18), transparent 60%),
+      url("../ornament/lattice-gold.svg") center / 56px 56px,
+      var(--olive-deep);
+  }
+  body.m-dark { background: radial-gradient(ellipse at 70% 40%, rgba(201,150,43,.12), transparent 60%), url("../ornament/lattice-gold.svg") center / 56px 56px, #10140B; }
+  .m-stage { display: block; color: var(--sheet); }
+  .m-stage-brand { display: inline-flex; align-items: center; gap: 10px; color: var(--sheet); text-decoration: none; font: 600 20px var(--display); }
+  .m-stage-brand .brand-mark { width: 30px; height: 30px; }
+  .m-stage h1 { font: 600 clamp(34px, 3vw, 48px) / 1.1 var(--display); margin: 40px 0 16px; letter-spacing: -.01em; }
+  .m-stage > p { margin: 0; font-size: 17px; line-height: 1.6; color: rgba(255,252,245,.8); max-width: 46ch; }
+  .m-stage h2 { margin: 36px 0 14px; font: 600 15px var(--body); color: #E2B550; }
+  .m-stage ol { margin: 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 14px; }
+  .m-stage li { counter-increment: s; position: relative; padding-left: 44px; font-size: 15.5px; line-height: 1.55; color: rgba(255,252,245,.78); }
+  .m-stage li::before { content: counter(s); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 28px; height: 28px; border: 1px solid rgba(226,181,80,.5); border-radius: var(--r); color: #E2B550; font: 600 14px var(--mono); }
+  .m-stage li b { color: var(--sheet); font-weight: 600; }
+  .m-stage-links { display: flex; gap: 12px; margin-top: 36px; }
+  .m-stage-links .btn.ghost { color: var(--sheet); border-color: rgba(255,252,245,.36); }
+  .m-stage-links .btn.ghost:hover { background: rgba(255,255,255,.08); color: var(--sheet); }
+  .m-stage-note { margin: 22px 0 0; font-size: 13.5px; color: rgba(255,252,245,.56); }
+  .m-app {
+    width: 390px; height: min(844px, calc(100vh - 64px)); min-height: 0; margin: 0;
+    border: 12px solid #12170B; border-radius: 46px; overflow: hidden;
+    transform: translateZ(0); /* fixed tabs and toasts anchor to the frame */
+    box-shadow: 0 0 0 1px rgba(226,181,80,.35), 0 50px 90px -40px rgba(0,0,0,.8);
+  }
+  .m-dark .m-app { border-color: #070905; }
+  .m-app { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+  .m-app::-webkit-scrollbar { display: none; }
+  .m-main { padding-bottom: 24px; }
+  .m-tabs { position: sticky; left: auto; transform: none; margin-top: auto; }
+}
+
+/* Stage header: brand on the left, a plain way home on the right. The
+   selectors are body-scoped so link colours from the app shell never win. */
+@media (min-width: 1024px) and (min-height: 680px) {
+  body.m .m-stage-top { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-bottom: 18px; border-bottom: 1px solid rgba(255,252,245,.16); }
+  body.m .m-stage-brand, body.m .m-stage-brand:hover, body.m .m-stage-brand span { color: var(--sheet); text-decoration: none; }
+  body.m .m-stage-brand:hover span { color: #E2B550; }
+  body.m .m-stage-home { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid rgba(255,252,245,.3); border-radius: var(--r); color: var(--sheet); font-size: 14px; font-weight: 600; text-decoration: none; transition: background var(--fast) var(--ease); }
+  body.m .m-stage-home:hover { background: rgba(255,255,255,.08); color: var(--sheet); }
+  body.m .m-stage-home svg { width: 16px; height: 16px; color: #E2B550; }
+  body.m .m-stage > .m-stage-note { margin-top: 20px; }
+}

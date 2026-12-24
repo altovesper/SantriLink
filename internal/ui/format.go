@@ -43,8 +43,8 @@ func Weekday(t time.Time) string { return days[t.In(WIB).Weekday()] }
 // Clock is "07.15".
 func Clock(t time.Time) string { return t.In(WIB).Format("15.04") }
 
-// DateTime is "Sel, 22 Des 2026 · 20.15".
-func DateTime(t time.Time) string { return Date(t) + " · " + Clock(t) }
+// DateTime is "Sel, 22 Des 2026, 20.15".
+func DateTime(t time.Time) string { return Date(t) + ", " + Clock(t) }
 
 // When is short for recent times: "20.15" today, "kemarin 20.15", or a date.
 func When(t, now time.Time) string {

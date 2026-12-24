@@ -142,12 +142,12 @@ func (s *Server) waliForm(r *http.Request, q *sqlc.Queries, d *templates.WaliFor
 	for i, t := range types {
 		rule := "paling lama " + ui.Duration(time.Time{}, time.Time{}.Add(time.Duration(t.DefaultMaxHours)*time.Hour))
 		if t.ApprovalLevels == 2 {
-			rule += " · disetujui musyrif lalu pengasuh"
+			rule += ", disetujui musyrif lalu pengasuh"
 		} else {
-			rule += " · disetujui musyrif"
+			rule += ", disetujui musyrif"
 		}
 		if t.AutoApproveMaxHours > 0 {
-			rule += " · sampai " + strconv.Itoa(int(t.AutoApproveMaxHours)) + " jam langsung disetujui"
+			rule += ", sampai " + strconv.Itoa(int(t.AutoApproveMaxHours)) + " jam langsung disetujui"
 		}
 		checked := t.ID.String() == r.FormValue("type") || (r.FormValue("type") == "" && i == 0)
 		d.Types = append(d.Types, templates.TypeOption{ID: t.ID.String(), Name: t.Name, Rule: rule, Checked: checked})

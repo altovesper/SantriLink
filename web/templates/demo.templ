@@ -1,0 +1,86 @@
+package templates
+
+type demoDevice struct {
+	ID, Kind, Src, Label, Who string
+}
+
+var demoDevices = []demoDevice{
+	{"wali", "phone", "/demo/masuk/aminah", "Ponsel wali", "Ibu Aminah"},
+	{"app", "desk", "/demo/masuk/fauzan", "Laptop pengurus", "Ustadz Fauzan Hakim"},
+	{"gerbang", "phone", "/demo/masuk/ujang", "Ponsel gerbang", "Kang Ujang Suryana"},
+}
+
+type demoStep struct{ Focus, Title, Body string }
+
+var demoSteps = []demoStep{
+	{"wali", "Wali mengajukan izin", "Ajukan izin, pilih keluar, kirim"},
+	{"app", "Pengurus menyetujui", "Buka Izin, setujui pengajuan Ibu Aminah"},
+	{"gerbang", "Gerbang memindai", "Di Tanpa kamera, pilih surat izin Ahmad"},
+	{"app", "Dasbor bergerak sendiri", "Di pondok dan sedang izin berubah"},
+	{"wali", "Wali dikabari", "Buka Kabar; jam keluar sudah tercatat"},
+}
+
+// DemoPage puts the three surfaces side by side, each signed in as its own
+// person, all talking to the same server and database.
+templ DemoPage(pesantren string) {
+	<!DOCTYPE html>
+	<html lang="id">
+		<head>
+			@Head("Demo tiga layar · SantriLink")
+			<link rel="stylesheet" href={ asset("css/demo.css") }/>
+			<script src={ asset("js/demo.js") } defer></script>
+		</head>
+		<body class="demo">
+			<header class="demo-top">
+				<a class="demo-brand" href="/">
+					<img class="brand-mark" src="/static/brand-mark.svg" alt=""/>
+					<span>SantriLink</span>
+				</a>
+				<div class="demo-title">
+					<h1>Demo tiga layar</h1>
+					<p>{ pesantren }. Satu basis data, tiga orang, masing-masing dengan haknya sendiri.</p>
+				</div>
+				<nav class="demo-links" aria-label="Halaman lain">
+					<a href="/masuk">Buka satu peran</a>
+					<a href="/">Beranda</a>
+				</nav>
+			</header>
+			<ol class="demo-steps" aria-label="Skenario satu surat izin">
+				for i, st := range demoSteps {
+					<li>
+						<button type="button" data-focus={ st.Focus } aria-pressed={ boolStr(i == 0) }>
+							<span class="n">{ itoa(i + 1) }</span>
+							<b>{ st.Title }</b>
+							<small>{ st.Body }</small>
+						</button>
+					</li>
+				}
+			</ol>
+			<div class="demo-pick" role="tablist" aria-label="Pilih layar">
+				for i, d := range demoDevices {
+					<button type="button" role="tab" data-pick={ d.ID } aria-selected={ boolStr(i == 0) }>{ d.Label }</button>
+				}
+			</div>
+			<main class="demo-stage" data-stage>
+				for i, d := range demoDevices {
+					<figure class={ "dev", "dev-" + d.Kind, templ.KV("on", i == 0), templ.KV("focus", i == 0) } data-dev={ d.ID }>
+						<figcaption>
+							<span>{ d.Label }</span>
+							<b>{ d.Who }</b>
+							<button class="dev-reload" type="button" data-reload={ d.ID } title={ "Muat ulang " + d.Label }>
+								@IconC("rotate-cw", "i-sm")
+								<span class="sr">Muat ulang { d.Label }</span>
+							</button>
+						</figcaption>
+						<div class="dev-frame">
+							<iframe src={ d.Src } title={ d.Label + ", " + d.Who } data-frame></iframe>
+						</div>
+						if d.Kind == "desk" {
+							<div class="dev-base" aria-hidden="true"></div>
+						}
+					</figure>
+				}
+			</main>
+		</body>
+	</html>
+}

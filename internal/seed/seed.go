@@ -23,7 +23,7 @@ var Today = duty.DateOf(Now)
 
 const (
 	Slug = "pcn"
-	Name = "Pondok Contoh Nusantara"
+	Name = "Pondok Pesantren Darul Khatam"
 )
 
 type User struct {

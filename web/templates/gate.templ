@@ -12,7 +12,7 @@ type Gate struct {
 
 templ GatePage(d Gate) {
 	@PhoneApp(d.Phone) {
-		<p class="g-line" id="g-line" aria-live="polite">{ d.GateName } · kunci tanda tangan belum dimuat</p>
+		<p class="g-line" id="g-line" aria-live="polite">{ d.GateName }: kunci tanda tangan belum dimuat</p>
 		<section class="g-scan">
 			<div class="g-view" id="g-view">
 				<video id="g-video" playsinline muted></video>

@@ -1,0 +1,95 @@
+/* Three-screen demo. A calm paper room under one serambi band: the devices
+   carry the colour, the page stays quiet so their text can be read. */
+body.demo { margin: 0; min-height: 100vh; background: var(--paper); color: var(--ink); font-family: var(--body); display: flex; flex-direction: column; }
+.demo-top {
+  position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 28px;
+  padding: 14px clamp(20px, 3vw, 48px) 16px; color: var(--sheet); background: var(--olive-deep);
+}
+.demo-top::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 14px;
+  background: url("../ornament/arcade-line.svg") center top / 30px 14px repeat-x, var(--olive-deep);
+  -webkit-mask: url("../ornament/arcade.svg") center top / 30px 14px repeat-x;
+  mask: url("../ornament/arcade.svg") center top / 30px 14px repeat-x;
+}
+.demo-brand { display: inline-flex; align-items: center; gap: 10px; color: var(--sheet); text-decoration: none; font: 600 20px var(--display); padding-right: 24px; border-right: 1px solid rgba(255,252,245,.2); }
+.demo-brand .brand-mark { width: 28px; height: 28px; }
+.demo-title { display: flex; align-items: baseline; gap: 16px; min-width: 0; }
+.demo-title h1 { margin: 0; font: 600 21px/1.2 var(--display); white-space: nowrap; }
+.demo-title p { margin: 0; font-size: 14px; color: rgba(255,252,245,.72); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.demo-links { display: flex; gap: 20px; }
+.demo-links a { color: var(--sheet); font-size: 14px; font-weight: 600; text-decoration: none; }
+.demo-links a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+.demo-steps { list-style: none; margin: 30px clamp(20px, 3vw, 48px) 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border: 1px solid var(--line-strong); border-radius: var(--r); background: var(--sheet); overflow: hidden; }
+.demo-steps li + li { border-left: 1px solid var(--line); }
+.demo-steps button {
+  width: 100%; height: 100%; display: grid; grid-template-columns: 26px 1fr; column-gap: 10px; align-items: center; text-align: left;
+  padding: 11px 14px; border: 0; background: transparent; font: inherit; color: var(--ink); cursor: pointer;
+  transition: background var(--fast) var(--ease);
+}
+.demo-steps button:hover { background: var(--olive-wash); }
+.demo-steps button[aria-pressed="true"] { background: var(--gold); }
+.demo-steps .n { grid-row: span 2; display: grid; place-items: center; width: 26px; height: 26px; border: 1px solid var(--line-strong); border-radius: var(--r); font: 600 13px var(--mono); background: var(--sheet); }
+.demo-steps b { font-size: 14.5px; font-weight: 700; }
+.demo-steps small { font-size: 12.5px; color: var(--muted); }
+.demo-steps button[aria-pressed="true"] small { color: var(--olive-deep); }
+
+.demo-pick { display: none; }
+
+/* Devices: all frames share one height; phones keep 390 x 844 in
+   proportion and the laptop fills what is left, at the same scale. */
+.demo-stage {
+  --s: .9; --H: 760px;
+  flex: 1; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 24px; align-items: start;
+  padding: 18px clamp(20px, 3vw, 48px) 28px;
+}
+.dev { margin: 0; display: grid; gap: 8px; min-width: 0; }
+.dev figcaption { display: flex; align-items: center; gap: 10px; font-size: 13.5px; color: var(--muted); padding: 0 4px; min-height: 30px; }
+.dev figcaption b { margin-left: auto; font-weight: 600; color: var(--ink); }
+.dev-reload { display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid var(--line-strong); border-radius: var(--r); background: var(--sheet); color: var(--olive); cursor: pointer; }
+.dev-reload:hover { background: var(--olive-wash); }
+.dev-frame {
+  position: relative; overflow: hidden; height: var(--H); box-sizing: border-box;
+  border: 10px solid #1B2210; background: #1B2210;
+  box-shadow: 0 30px 50px -36px rgba(30,36,24,.7);
+  transition: box-shadow var(--mid) var(--ease);
+}
+.dev-phone .dev-frame { width: calc(390px * var(--s) + 20px); border-radius: 38px; }
+.dev-desk { align-self: center; }
+.dev-desk .dev-frame { width: 100%; height: var(--HD, var(--H)); border-radius: 16px 16px 4px 4px; border-bottom-width: 14px; }
+/* Laptop base: a hinge strip and a deck slightly wider than the lid. */
+.dev-base { position: relative; height: 16px; margin: -8px -14px 0; border-radius: 2px 2px 14px 14px; background: linear-gradient(#3A4426, #1B2210 70%); box-shadow: 0 24px 34px -22px rgba(30,36,24,.8); }
+.dev-base::before { content: ""; position: absolute; left: 50%; top: 0; width: 16%; height: 5px; transform: translateX(-50%); border-radius: 0 0 6px 6px; background: #12170B; }
+.dev-frame iframe {
+  display: block; border: 0; background: var(--paper);
+  width: calc(var(--iw, 390) * 1px); height: calc(var(--ih, 844) * 1px);
+  transform: scale(var(--sc, var(--s))); transform-origin: 0 0;
+}
+.dev-phone .dev-frame iframe { border-radius: 28px; }
+.dev-desk .dev-frame iframe { border-radius: 8px; }
+.dev.focus .dev-frame { box-shadow: 0 0 0 3px var(--paper), 0 0 0 6px var(--gold), 0 30px 50px -36px rgba(30,36,24,.7); }
+
+@media (max-width: 1099px) {
+  .demo-top { grid-template-columns: auto 1fr; }
+  .demo-links { justify-self: end; }
+  .demo-title { grid-column: 1 / -1; grid-row: 2; flex-direction: column; gap: 2px; }
+  .demo-title p { white-space: normal; }
+  .demo-steps { grid-template-columns: 1fr; }
+  .demo-steps li + li { border-left: 0; border-top: 1px solid var(--line); }
+  .demo-pick { display: flex; gap: 4px; margin: 14px clamp(20px, 3vw, 48px) 0; padding: 4px; border: 1px solid var(--line-strong); border-radius: var(--r); background: var(--sheet); }
+  .demo-pick button { flex: 1; min-height: 44px; border: 0; border-radius: var(--r-sm); background: transparent; font: 600 14px var(--body); color: var(--ink); cursor: pointer; }
+  .demo-pick button[aria-selected="true"] { background: var(--olive-deep); color: var(--sheet); }
+  .demo-stage { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .dev:not(.on) { display: none; }
+  .dev-desk { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .dev-frame, .demo-steps button { transition: none; } }
+.demo-links a { white-space: nowrap; }
+@media (max-width: 560px) {
+  .demo-top { gap: 10px 16px; }
+  .demo-brand { padding-right: 0; border-right: 0; font-size: 18px; }
+  .demo-links { gap: 14px; }
+  .demo-links a { font-size: 13.5px; }
+  .demo-steps small { display: none; }
+  .demo-steps button { padding: 9px 12px; }
+}

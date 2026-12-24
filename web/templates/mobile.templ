@@ -25,6 +25,7 @@ templ PhoneApp(p Phone) {
 			<script src={ asset("js/app.js") } defer></script>
 		</head>
 		<body class={ "m", "waktu-" + p.Waktu, templ.KV("m-dark", p.Dark), templ.KV("has-serambi", p.Serambi) }>
+			@phoneStage(p.Kind)
 			<div class="m-app">
 				<header class="m-top">
 					<img class="brand-mark" src="/static/brand-mark.svg" alt=""/>
@@ -49,7 +50,8 @@ templ PhoneApp(p Phone) {
 				}
 			</div>
 			<script>
-				if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+				// The worker only controls its own PWA, never the landing or the desk app.
+				if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js', { scope: location.pathname.startsWith('/gerbang') ? '/gerbang' : '/wali' }).catch(() => {});
 			</script>
 		</body>
 	</html>
@@ -114,7 +116,7 @@ templ WaliHomePage(d WaliHome) {
 					</span>
 					<span class="eyebrow">Putra Anda</span>
 					<h1>{ c.Name }</h1>
-					<p>{ c.Room } · { c.Class }</p>
+					<p>{ c.Room }, { c.Class }</p>
 				</div>
 			}
 		</section>
@@ -328,4 +330,45 @@ templ PassSeal() {
 		@IconC("shield-check", "i-sm")
 		Bertanda tangan pondok
 	</span>
+}
+
+// phoneStage explains the phone app beside its frame on a desktop. On a
+// phone it is hidden and the app fills the screen.
+templ phoneStage(kind string) {
+	<aside class="m-stage" aria-label="Tentang layar ini">
+		<div class="m-stage-top">
+			<a class="m-stage-brand" href="/" aria-label="Beranda SantriLink">
+				<img class="brand-mark" src="/static/brand-mark.svg" alt=""/>
+				<span>SantriLink</span>
+			</a>
+			<a class="m-stage-home" href="/">
+				@Icon("house")
+				Kembali ke beranda
+			</a>
+		</div>
+		if kind == "gerbang" {
+			<h1>Ponsel di pos jaga gerbang.</h1>
+			<p>Kang Ujang memindai surat izin santri yang keluar dan kembali. Ponsel ini memeriksa tanda tangan surat itu sendiri, jadi tetap bekerja ketika sinyal di pos jaga hilang.</p>
+			<h2>Coba di laptop</h2>
+			<ol>
+				<li><b>Pindai tanpa kamera.</b> Pilih satu surat izin di bagian Tanpa kamera. Hasilnya sama dengan memindai QR.</li>
+				<li><b>Baca hasilnya.</b> Sah, ditolak, atau terlambat kembali, lengkap dengan menitnya.</li>
+				<li><b>Putus sinyalnya.</b> Centang Simulasikan tanpa sinyal, pindai lagi, lalu lepas centangnya. Antrean terkirim sendiri.</li>
+			</ol>
+		} else {
+			<h1>Ponsel wali santri.</h1>
+			<p>Ibu Aminah tinggal 200 km dari pondok. Dari ponsel ia melihat Ahmad sedang di mana, mengajukan izin pulang, menyimpan surat izin QR, dan menerima kabar saat Ahmad keluar dan kembali.</p>
+			<h2>Coba di laptop</h2>
+			<ol>
+				<li><b>Lihat beranda.</b> Keadaan Ahmad dan surat izin yang sudah disetujui.</li>
+				<li><b>Ajukan izin.</b> Isi tanggal dan alasan; pengajuan masuk ke antrean musyrif di web pengurus.</li>
+				<li><b>Buka kabar.</b> Setiap pindaian gerbang muncul di sini dengan jamnya.</li>
+			</ol>
+		}
+		<div class="m-stage-links">
+			<a class="btn gold" href="/masuk">Ganti peran demo</a>
+			<a class="btn ghost" href="/demo">Lihat ketiga layar bersamaan</a>
+		</div>
+		<p class="m-stage-note">Di ponsel, layar ini terbuka penuh dan bisa dipasang sebagai aplikasi.</p>
+	</aside>
 }

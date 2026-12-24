@@ -138,9 +138,9 @@ func (s *Server) renderRoster(w http.ResponseWriter, r *http.Request, rosterID, 
 		next := duty.DateOf(last.PeriodEnd).AddDays(1)
 		d.NextLabel = ui.DayMonth(next.Time()) + "–" + ui.DayMonth(next.AddDays(rosterDays-1).Time())
 		for _, ro := range rosters {
-			label := "Terbit · "
+			label := "Terbit, "
 			if ro.Status == sqlc.RosterStatusDraft {
-				label = "Draf · "
+				label = "Draf, "
 			}
 			label += ui.DayMonth(ro.PeriodStart) + "–" + ui.DayMonth(ro.PeriodEnd)
 			d.Tabs = append(d.Tabs, templates.RosterTab{
@@ -156,7 +156,7 @@ func (s *Server) renderRoster(w http.ResponseWriter, r *http.Request, rosterID, 
 		if d.Draft {
 			d.State = "Draf disusun mesin " + cur.EngineVersion + ", belum dikirim ke musyrif."
 		} else if cur.PublishedAt != nil {
-			d.State = "Terbit " + ui.DateTime(*cur.PublishedAt) + " · mesin " + cur.EngineVersion
+			d.State = "Terbit " + ui.DateTime(*cur.PublishedAt) + ", mesin " + cur.EngineVersion
 		}
 
 		cells, err := q.RosterAssignments(ctx, cur.ID)
@@ -386,7 +386,7 @@ func (s *Server) cellNote(ctx context.Context, q *sqlc.Queries, id uuid.UUID, to
 		if from == "" {
 			from = "celah"
 		}
-		n.Changes = append(n.Changes, ui.When(c.At, s.now())+" · "+ui.FirstName(c.ChangedByName)+": "+from+" → "+c.ToName)
+		n.Changes = append(n.Changes, ui.When(c.At, s.now())+", "+ui.FirstName(c.ChangedByName)+": "+from+" → "+c.ToName)
 	}
 	return n, nil
 }

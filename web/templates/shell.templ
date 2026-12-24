@@ -8,7 +8,8 @@ type Shell struct {
 	UserName  string
 	UserRole  string
 	Pesantren string
-	Clock     string // "Sel, 22 Des 2026 · 20.15 WIB"
+	Clock     string // "Sel, 22 Des 2026, 20.15 WIB"
+	ClockStart string // demo time as Unix milliseconds, for the ticking clock
 	Waiting   int    // leave requests waiting for this user
 	Waktu     string // subuh, pagi, siang, sore, malam
 }
@@ -20,6 +21,13 @@ templ Head(title string) {
 	<link rel="icon" href="/static/brand-mark.svg" type="image/svg+xml"/>
 	<link rel="preload" href="/static/vendor/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin/>
 	<link rel="preload" href="/static/vendor/fonts/hanken-400.woff2" as="font" type="font/woff2" crossorigin/>
+	<script>
+		// Older builds registered the PWA worker for the whole site. Drop that
+		// registration so the landing and desk app always load from the network.
+		if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistrations().then((rs) => rs.forEach((r) => {
+			if (new URL(r.scope).pathname === '/') r.unregister().then(() => { if (navigator.serviceWorker.controller) location.reload(); });
+		}));
+	</script>
 	<link rel="stylesheet" href={ asset("css/tokens.css") }/>
 	<link rel="stylesheet" href={ asset("css/app.css") }/>
 }
@@ -48,7 +56,7 @@ templ App(s Shell) {
 			<script src={ asset("vendor/htmx-sse.min.js") } defer></script>
 			<script src={ asset("js/app.js") } defer></script>
 		</head>
-		<body hx-boost="true" class={ "waktu-" + s.Waktu }>
+		<body hx-boost="true" class={ "app", "waktu-" + s.Waktu }>
 			<header class="top">
 				<div class="top-in">
 					<a class="brand" href="/app">
@@ -86,7 +94,7 @@ templ App(s Shell) {
 			<div class="sub">
 				<div class="sub-in">
 					<div class="crumbs"><span>{ s.Pesantren }</span><span aria-hidden="true">/</span><b>{ s.Crumb }</b></div>
-					<div class="demo-clock"><span class="eyebrow">Waktu demo</span> <span class="mono">{ s.Clock }</span><span class="why">{ " · dikunci agar tampilan selalu sama" }</span></div>
+					<div class="demo-clock" title="Waktu demo mulai dari Selasa malam, 22 Desember 2026, agar angka di layar selalu sama"><span class="mono" data-demo-clock={ s.ClockStart }>{ s.Clock }</span></div>
 				</div>
 			</div>
 			<main class="page" id="main">
@@ -101,7 +109,7 @@ templ Footer() {
 	<footer class="foot">
 		<div class="foot-in">
 			<img class="scripta-mark" src="/static/scripta-ink.png" alt="SCRIPTA"/>
-			<span>SantriLink, proyek SCRIPTA Team. Pesantren, santri, dan wali di sini fiktif.</span>
+			<span>SantriLink dibangun oleh SCRIPTA Team. Nama pondok, santri, dan wali di layar adalah karangan.</span>
 			<span class="right"><a href="https://scripta.web.id">scripta.web.id</a></span>
 		</div>
 	</footer>

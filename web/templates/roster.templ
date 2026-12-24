@@ -72,7 +72,7 @@ templ RosterPage(d Roster) {
 	@App(d.Shell) {
 		<div class="head">
 			<div>
-				<span class="eyebrow">Piket malam · { d.Period }</span>
+				<span class="eyebrow">{ d.Period }</span>
 				<h1>Satu santri per kamar, setiap malam.</h1>
 				<p class="lead">Mesin memilih yang paling sedikit piket di kamarnya, lalu yang paling lama tidak piket. Klik sebuah nama untuk melihat alasannya atau menggantinya.</p>
 			</div>
@@ -117,14 +117,29 @@ templ RosterPage(d Roster) {
 		</div>
 		<div class="roster-wrap">
 			<div style="min-width:0">
-				<section class="panel">
+				<section class="panel" data-pgrid>
+					<div class="pgrid-bar" data-pgrid-bar hidden>
+						<div class="pgrid-nav" aria-label="Pilih pekan">
+							<button class="btn ghost sm icon" type="button" data-pg="week:-1" aria-label="Pekan sebelumnya">
+								@Icon("chevron-left")
+							</button>
+							<span class="pgrid-label" data-pg-week aria-live="polite"></span>
+							<button class="btn ghost sm icon" type="button" data-pg="week:1" aria-label="Pekan berikutnya">
+								@Icon("chevron-right")
+							</button>
+						</div>
+						<button class="btn ghost sm" type="button" data-pg="full" aria-pressed="false">
+							@IconC("calendar-range", "i-sm")
+							<span data-pg-full-label>Lihat kalender penuh</span>
+						</button>
+					</div>
 					<div class="grid-scroll">
 						<table class="duty">
 							<thead>
 								<tr>
 									<th class="room" scope="col"><span class="eyebrow">Kamar</span></th>
 									for _, h := range d.Days {
-										<th scope="col" class={ templ.KV("today", h.Today) }>
+										<th scope="col" class={ templ.KV("today", h.Today) } data-day={ h.Weekday + " " + h.Day }>
 											{ h.Weekday }
 											<b>{ h.Day }</b>
 										</th>
@@ -171,7 +186,16 @@ templ RosterPage(d Roster) {
 								diganti manual
 							</span>
 						</div>
-						<span style="margin-left:auto">{ itoa(d.Gaps) } celah · { itoa(d.Changes) } perubahan manual</span>
+						<span class="pgrid-rows" data-pgrid-rows hidden>
+							<span data-pg-rows></span>
+							<button class="btn ghost sm icon" type="button" data-pg="rows:-1" aria-label="Kamar sebelumnya">
+								@Icon("chevron-left")
+							</button>
+							<button class="btn ghost sm icon" type="button" data-pg="rows:1" aria-label="Kamar berikutnya">
+								@Icon("chevron-right")
+							</button>
+						</span>
+						<span class="pgrid-count">{ itoa(d.Gaps) } celah dan { itoa(d.Changes) } perubahan manual</span>
 					</div>
 				</section>
 				@Ornament()
@@ -207,7 +231,7 @@ templ RosterPage(d Roster) {
 templ NotePanel(n CellNote) {
 	<aside class="note" id="note" aria-live="polite">
 		<div class="note-head">
-			<span class="eyebrow">{ n.Room } · { n.Date }</span>
+			<span class="eyebrow">{ n.Room }, { n.Date }</span>
 			if n.Gap {
 				<h2 class="t-no">Celah</h2>
 			} else {
@@ -274,7 +298,7 @@ templ NotePanel(n CellNote) {
 							<li style="min-height:48px;padding:6px 0">
 								<div class="row-main">
 									<b>{ c.Name }</b>
-									<small>{ c.Count } · { c.Last }</small>
+									<small>{ c.Count }, { c.Last }</small>
 								</div>
 								if c.Current {
 									<span class="muted" style="font-size:13px">bertugas</span>
