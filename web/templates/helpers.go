@@ -136,3 +136,28 @@ func passCode(seed string) templ.Component {
 }
 
 func itoa64(n int64) string { return strconv.FormatInt(n, 10) }
+
+func firstWord(s string) string {
+	if f := strings.Fields(s); len(f) > 0 {
+		return f[0]
+	}
+	return s
+}
+
+func lastWord(s string) string {
+	if f := strings.Fields(s); len(f) > 0 {
+		return f[len(f)-1]
+	}
+	return s
+}
+
+func tabIndex(active bool) string {
+	if active {
+		return "0"
+	}
+	return "-1"
+}
+
+func devSize(w, h int) templ.SafeCSS {
+	return templ.SafeCSS("--w:" + itoa(w) + ";--h:" + itoa(h) + ";")
+}

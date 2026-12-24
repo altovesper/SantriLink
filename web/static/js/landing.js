@@ -89,3 +89,51 @@
   show(scene);
   setInterval(loop, 250);
 })();
+
+// Feature tabs: click or arrow keys switch the screen shown beside them.
+(() => {
+  const root = document.querySelector('[data-tabs]');
+  if (!root) return;
+  const tabs = [...root.querySelectorAll('[role="tab"]')];
+  const show = (tab, focus) => {
+    tabs.forEach((t) => {
+      const on = t === tab;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).toggleAttribute('data-off', !on);
+    });
+    if (focus) tab.focus();
+  };
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => show(t));
+    t.addEventListener('keydown', (e) => {
+      const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+      if (!step) return;
+      e.preventDefault();
+      show(tabs[(i + step + tabs.length) % tabs.length], true);
+    });
+  });
+})();
+
+// Piket board: picking a night shows why the engine chose that santri.
+// Delegated, because htmx replaces the board whenever a resident changes.
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('#sim [data-night]');
+  if (!btn) return;
+  const sim = btn.closest('#sim');
+  const n = btn.dataset.night;
+  sim.querySelectorAll('[data-night]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+  sim.querySelectorAll('[data-why]').forEach((p) => { p.hidden = p.dataset.why !== n; });
+});
+// Keep the picked night when the board is rebuilt after a change.
+let pickedNight = null;
+document.addEventListener('htmx:beforeSwap', (e) => {
+  if (e.detail.target.id !== 'sim') return;
+  const on = e.detail.target.querySelector('[data-night][aria-pressed="true"]');
+  pickedNight = on ? on.dataset.night : null;
+});
+document.addEventListener('htmx:afterSettle', (e) => {
+  if (pickedNight === null || e.detail.target.id !== 'sim') return;
+  const btn = document.querySelector(`#sim [data-night="${pickedNight}"]`);
+  if (btn) btn.click();
+});
