@@ -1,7 +1,7 @@
 // Service worker for the wali and gate PWAs. Static files come from cache
 // first; pages and the gate key list come from the network first and fall
 // back to the last copy, so a pass or the scanner still opens without signal.
-const CACHE = 'santrilink-v2';
+const CACHE = 'santrilink-v3';
 const SHELL = ['/static/brand-mark.svg', '/static/icon-192.png'];
 
 self.addEventListener('install', (e) => {
@@ -35,7 +35,9 @@ self.addEventListener('fetch', (e) => {
           caches.open(CACHE).then((c) => c.put(e.request, copy));
         }
         return res;
-      })),
+      // If the server is briefly unreachable, an older copy of the same
+      // file is better than a page without its stylesheet.
+      }).catch(() => caches.match(e.request, { ignoreSearch: true }).then((old) => old || Response.error()))),
     );
   } else if (phone) {
     e.respondWith(

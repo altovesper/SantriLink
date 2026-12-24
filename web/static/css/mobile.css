@@ -240,7 +240,20 @@ body.m-dark { background: #0E110B; }
     box-shadow: 0 0 0 1px rgba(226,181,80,.35), 0 50px 90px -40px rgba(0,0,0,.8);
   }
   .m-dark .m-app { border-color: #070905; }
-  .m-app { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+  .m-app { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+  .m-app::-webkit-scrollbar { display: none; }
   .m-main { padding-bottom: 24px; }
   .m-tabs { position: sticky; left: auto; transform: none; margin-top: auto; }
+}
+
+/* Stage header: brand on the left, a plain way home on the right. The
+   selectors are body-scoped so link colours from the app shell never win. */
+@media (min-width: 1024px) and (min-height: 680px) {
+  body.m .m-stage-top { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-bottom: 18px; border-bottom: 1px solid rgba(255,252,245,.16); }
+  body.m .m-stage-brand, body.m .m-stage-brand:hover, body.m .m-stage-brand span { color: var(--sheet); text-decoration: none; }
+  body.m .m-stage-brand:hover span { color: #E2B550; }
+  body.m .m-stage-home { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid rgba(255,252,245,.3); border-radius: var(--r); color: var(--sheet); font-size: 14px; font-weight: 600; text-decoration: none; transition: background var(--fast) var(--ease); }
+  body.m .m-stage-home:hover { background: rgba(255,255,255,.08); color: var(--sheet); }
+  body.m .m-stage-home svg { width: 16px; height: 16px; color: #E2B550; }
+  body.m .m-stage > .m-stage-note { margin-top: 20px; }
 }

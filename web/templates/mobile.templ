@@ -336,10 +336,16 @@ templ PassSeal() {
 // phone it is hidden and the app fills the screen.
 templ phoneStage(kind string) {
 	<aside class="m-stage" aria-label="Tentang layar ini">
-		<a class="m-stage-brand" href="/">
-			<img class="brand-mark" src="/static/brand-mark.svg" alt=""/>
-			<span>SantriLink</span>
-		</a>
+		<div class="m-stage-top">
+			<a class="m-stage-brand" href="/" aria-label="Beranda SantriLink">
+				<img class="brand-mark" src="/static/brand-mark.svg" alt=""/>
+				<span>SantriLink</span>
+			</a>
+			<a class="m-stage-home" href="/">
+				@Icon("house")
+				Kembali ke beranda
+			</a>
+		</div>
 		if kind == "gerbang" {
 			<h1>Ponsel di pos jaga gerbang.</h1>
 			<p>Kang Ujang memindai surat izin santri yang keluar dan kembali. Ponsel ini memeriksa tanda tangan surat itu sendiri, jadi tetap bekerja ketika sinyal di pos jaga hilang.</p>
@@ -361,7 +367,7 @@ templ phoneStage(kind string) {
 		}
 		<div class="m-stage-links">
 			<a class="btn gold" href="/masuk">Ganti peran demo</a>
-			<a class="btn ghost" href="/">Beranda SantriLink</a>
+			<a class="btn ghost" href="/demo">Lihat ketiga layar bersamaan</a>
 		</div>
 		<p class="m-stage-note">Di ponsel, layar ini terbuka penuh dan bisa dipasang sebagai aplikasi.</p>
 	</aside>

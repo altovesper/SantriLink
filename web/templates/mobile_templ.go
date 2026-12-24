@@ -1628,22 +1628,30 @@ func phoneStage(kind string) templ.Component {
 		}
 		ctx = templ.InitializeContext(ctx)
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 127, "<aside class=\"m-stage\" aria-label=\"Tentang layar ini\"><a class=\"m-stage-brand\" href=\"/\"><img class=\"brand-mark\" src=\"/static/brand-mark.svg\" alt=\"\"> <span>SantriLink</span></a> ")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 127, "<aside class=\"m-stage\" aria-label=\"Tentang layar ini\"><div class=\"m-stage-top\"><a class=\"m-stage-brand\" href=\"/\" aria-label=\"Beranda SantriLink\"><img class=\"brand-mark\" src=\"/static/brand-mark.svg\" alt=\"\"> <span>SantriLink</span></a> <a class=\"m-stage-home\" href=\"/\">")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = Icon("house").Render(ctx, templ_7745c5c3_Buffer)
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 128, " Kembali ke beranda</a></div>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if kind == "gerbang" {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 128, "<h1>Ponsel di pos jaga gerbang.</h1><p>Kang Ujang memindai surat izin santri yang keluar dan kembali. Ponsel ini memeriksa tanda tangan surat itu sendiri, jadi tetap bekerja ketika sinyal di pos jaga hilang.</p><h2>Coba di laptop</h2><ol><li><b>Pindai tanpa kamera.</b> Pilih satu surat izin di bagian Tanpa kamera. Hasilnya sama dengan memindai QR.</li><li><b>Baca hasilnya.</b> Sah, ditolak, atau terlambat kembali, lengkap dengan menitnya.</li><li><b>Putus sinyalnya.</b> Centang Simulasikan tanpa sinyal, pindai lagi, lalu lepas centangnya. Antrean terkirim sendiri.</li></ol>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 129, "<h1>Ponsel di pos jaga gerbang.</h1><p>Kang Ujang memindai surat izin santri yang keluar dan kembali. Ponsel ini memeriksa tanda tangan surat itu sendiri, jadi tetap bekerja ketika sinyal di pos jaga hilang.</p><h2>Coba di laptop</h2><ol><li><b>Pindai tanpa kamera.</b> Pilih satu surat izin di bagian Tanpa kamera. Hasilnya sama dengan memindai QR.</li><li><b>Baca hasilnya.</b> Sah, ditolak, atau terlambat kembali, lengkap dengan menitnya.</li><li><b>Putus sinyalnya.</b> Centang Simulasikan tanpa sinyal, pindai lagi, lalu lepas centangnya. Antrean terkirim sendiri.</li></ol>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 129, "<h1>Ponsel wali santri.</h1><p>Ibu Aminah tinggal 200 km dari pondok. Dari ponsel ia melihat Ahmad sedang di mana, mengajukan izin pulang, menyimpan surat izin QR, dan menerima kabar saat Ahmad keluar dan kembali.</p><h2>Coba di laptop</h2><ol><li><b>Lihat beranda.</b> Keadaan Ahmad dan surat izin yang sudah disetujui.</li><li><b>Ajukan izin.</b> Isi tanggal dan alasan; pengajuan masuk ke antrean musyrif di web pengurus.</li><li><b>Buka kabar.</b> Setiap pindaian gerbang muncul di sini dengan jamnya.</li></ol>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 130, "<h1>Ponsel wali santri.</h1><p>Ibu Aminah tinggal 200 km dari pondok. Dari ponsel ia melihat Ahmad sedang di mana, mengajukan izin pulang, menyimpan surat izin QR, dan menerima kabar saat Ahmad keluar dan kembali.</p><h2>Coba di laptop</h2><ol><li><b>Lihat beranda.</b> Keadaan Ahmad dan surat izin yang sudah disetujui.</li><li><b>Ajukan izin.</b> Isi tanggal dan alasan; pengajuan masuk ke antrean musyrif di web pengurus.</li><li><b>Buka kabar.</b> Setiap pindaian gerbang muncul di sini dengan jamnya.</li></ol>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 130, "<div class=\"m-stage-links\"><a class=\"btn gold\" href=\"/masuk\">Ganti peran demo</a> <a class=\"btn ghost\" href=\"/\">Beranda SantriLink</a></div><p class=\"m-stage-note\">Di ponsel, layar ini terbuka penuh dan bisa dipasang sebagai aplikasi.</p></aside>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 131, "<div class=\"m-stage-links\"><a class=\"btn gold\" href=\"/masuk\">Ganti peran demo</a> <a class=\"btn ghost\" href=\"/demo\">Lihat ketiga layar bersamaan</a></div><p class=\"m-stage-note\">Di ponsel, layar ini terbuka penuh dan bisa dipasang sebagai aplikasi.</p></aside>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
