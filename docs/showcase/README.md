@@ -8,7 +8,7 @@ Data berasal dari seed tetap dan waktu demo dikunci di Sel, 22 Des 2026 pukul 20
 
 | Berkas | Layar |
 |---|---|
-| `landing.png` | Landing dengan simulasi piket |
+| `landing.png` | Landing: jendela aplikasi yang berganti mengikuti jam pondok, lalu simulasi piket |
 | `dasbor.png` | Dasbor: keadaan pondok, terlambat kembali, izin menunggu, piket malam ini |
 | `piket.png` | Grid piket malam dengan panel alasan |
 | `izin.png` | Antrean izin dan surat izin |
@@ -33,4 +33,4 @@ go build -o bin/santrilink.exe ./cmd/santrilink && bin/santrilink.exe   # http:/
 cd tools && npm install && node shots.mjs && node readme.mjs
 ```
 
-`shots.mjs` juga menulis versi JPEG kecil ke `web/static/shots/` untuk landing, jadi bangun ulang server dan jalankan sekali lagi bila landing ikut berubah. `readme.mjs` menyusun gambar README di `docs/readme/` dari berkas di folder ini.
+Jalankan `shots.mjs` dari folder `tools/` (jalurnya relatif). Skrip itu juga menulis versi JPEG kecil ke `web/static/shots/` untuk landing, jadi bangun ulang server dan jalankan sekali lagi bila landing ikut berubah. `readme.mjs` menyusun gambar README di `docs/readme/` dari berkas di folder ini.

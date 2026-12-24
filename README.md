@@ -84,7 +84,7 @@ Pengurus bekerja di meja dengan layar lebar; wali dan petugas gerbang bekerja de
     <td width="50%"><img src="docs/readme/web-panduan.jpg" alt="Panduan di dalam aplikasi" /></td>
   </tr>
   <tr>
-    <td align="center"><sub>Landing dengan simulasi piket yang bisa diubah</sub></td>
+    <td align="center"><sub>Landing: satu hari di pondok, dari gerbang siang sampai piket malam</sub></td>
     <td align="center"><sub>Panduan: siapa memakai apa, alur satu malam, yang belum ada di demo</sub></td>
   </tr>
 </table>
