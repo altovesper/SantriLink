@@ -1,0 +1,80 @@
+package templates
+
+type demoDevice struct {
+	ID, Kind, Src, Who, Role, Hint string
+	W, H                           int
+}
+
+var demoDevices = []demoDevice{
+	{"wali", "phone", "/demo/masuk/aminah", "Ibu Aminah", "Wali Ahmad Fauzi, ponsel", "Ajukan izin, simpan surat izin QR, baca kabar.", 390, 844},
+	{"app", "laptop", "/demo/masuk/fauzan", "Ustadz Fauzan", "Pengurus, laptop kantor", "Setujui izin, susun piket, pantau dasbor.", 1366, 854},
+	{"gerbang", "phone", "/demo/masuk/ujang", "Kang Ujang", "Petugas gerbang, ponsel", "Pindai surat izin saat santri keluar dan kembali.", 390, 844},
+}
+
+// DemoPage puts the three surfaces side by side, each signed in as its own
+// person, all talking to the same server and database.
+templ DemoPage(pesantren string) {
+	<!DOCTYPE html>
+	<html lang="id">
+		<head>
+			@Head("Demo tiga layar · SantriLink")
+			<link rel="stylesheet" href={ asset("css/demo.css") }/>
+			<script src={ asset("js/demo.js") } defer></script>
+		</head>
+		<body class="demo">
+			<header class="demo-top">
+				<a class="demo-brand" href="/">
+					<img class="brand-mark" src="/static/brand-mark.svg" alt=""/>
+					<span>SantriLink</span>
+				</a>
+				<div class="demo-title">
+					<h1>Tiga layar, satu pondok.</h1>
+					<p>{ pesantren }, Sel 22 Des 2026. Ketiga layar tersambung ke server dan basis data yang sama.</p>
+				</div>
+				<nav class="demo-links" aria-label="Halaman lain">
+					<a class="btn ghost" href="/masuk">Buka satu peran</a>
+					<a class="btn ghost" href="/">Beranda</a>
+				</nav>
+			</header>
+			<ol class="demo-steps" aria-label="Skenario satu surat izin">
+				<li data-focus="wali"><b>Ajukan izin</b><span>Di ponsel wali, buka Ajukan izin dan kirim izin keluar untuk Ahmad.</span></li>
+				<li data-focus="app"><b>Setujui</b><span>Di laptop pengurus, buka Izin dan setujui pengajuan Ibu Aminah.</span></li>
+				<li data-focus="gerbang"><b>Pindai keluar</b><span>Di ponsel gerbang, pilih surat izin Ahmad di bagian Tanpa kamera.</span></li>
+				<li data-focus="app"><b>Lihat hasilnya</b><span>Dasbor pengurus berubah sendiri; muat ulang Kabar di ponsel wali.</span></li>
+			</ol>
+			<div class="demo-pick" role="tablist" aria-label="Pilih layar">
+				for i, d := range demoDevices {
+					<button type="button" role="tab" data-pick={ d.ID } aria-selected={ boolStr(i == 1) }>{ d.Who }</button>
+				}
+			</div>
+			<main class="demo-stage" data-stage>
+				for i, d := range demoDevices {
+					<figure class={ "dev", "dev-" + d.Kind, templ.KV("on", i == 1) } data-dev={ d.ID } style={ devSize(d.W, d.H) }>
+						<div class="dev-box">
+							<div class="dev-frame">
+								if d.Kind == "laptop" {
+									<div class="dev-chrome" aria-hidden="true"><i></i><i></i><i></i><span>santrilink.scripta.web.id/app</span></div>
+								}
+								<iframe src={ d.Src } title={ "Layar " + d.Who } loading="eager" data-frame></iframe>
+							</div>
+							if d.Kind == "laptop" {
+								<div class="dev-base" aria-hidden="true"></div>
+							}
+						</div>
+						<figcaption>
+							<span><b>{ d.Who }</b>{ d.Role }</span>
+							<button class="dev-reload" type="button" data-reload={ d.ID } title={ "Muat ulang layar " + d.Who }>
+								@IconC("rotate-cw", "i-sm")
+								<span class="sr">Muat ulang layar { d.Who }</span>
+							</button>
+						</figcaption>
+					</figure>
+				}
+			</main>
+			<footer class="demo-foot">
+				<p>SantriLink dibangun oleh SCRIPTA Team. Nama pondok, santri, wali, dan petugas adalah karangan.</p>
+				<img class="demo-scripta" src="/static/scripta.png" alt="SCRIPTA" width="40" height="38"/>
+			</footer>
+		</body>
+	</html>
+}

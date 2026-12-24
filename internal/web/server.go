@@ -62,6 +62,8 @@ func (s *Server) Routes() http.Handler {
 	mux.HandleFunc("GET /masuk", s.loginPage)
 	mux.HandleFunc("POST /masuk", s.login)
 	mux.HandleFunc("POST /keluar", s.logout)
+	mux.HandleFunc("GET /demo", s.demo)
+	mux.HandleFunc("GET /demo/masuk/{login}", s.demoLogin)
 
 	staff := func(h http.HandlerFunc) http.Handler { return s.need(h, "pengurus", "pengasuh", "musyrif") }
 	mux.Handle("GET /app", staff(s.dashboard))
@@ -141,9 +143,30 @@ func (s *Server) setSession(w http.ResponseWriter, sess Session) {
 	})
 }
 
+// surfaceCookie names the cookie the three-screen demo sets for one
+// surface. Its path keeps it to that surface, so one browser can hold the
+// guardian, the office and the gate at once.
+func surfaceCookie(path string) string {
+	for _, p := range []string{"/app", "/wali", "/gerbang"} {
+		if path == p || strings.HasPrefix(path, p+"/") {
+			return "sl" + strings.ReplaceAll(p, "/", "_")
+		}
+	}
+	return ""
+}
+
 func (s *Server) session(r *http.Request) (Session, bool) {
+	if name := surfaceCookie(r.URL.Path); name != "" {
+		if sess, ok := s.readSession(r, name); ok {
+			return sess, true
+		}
+	}
+	return s.readSession(r, cookieName)
+}
+
+func (s *Server) readSession(r *http.Request, name string) (Session, bool) {
 	var sess Session
-	c, err := r.Cookie(cookieName)
+	c, err := r.Cookie(name)
 	if err != nil {
 		return sess, false
 	}
