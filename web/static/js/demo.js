@@ -19,19 +19,23 @@
     }
     stage.style.setProperty('--s', s.toFixed(4));
     stage.style.setProperty('--H', `${H}px`);
+    // The laptop lid is shorter than the phones and sits on the middle line.
+    const HD = narrow() ? H : Math.round(H * 0.84);
+    stage.style.setProperty('--HD', `${HD}px`);
     devs.forEach((d) => {
       const f = d.querySelector('iframe');
       // The laptop always lays out as a desktop (at least 1280 wide), so it
       // may be drawn a little smaller than the phones.
       let sc = s, iw = 390;
       if (d.classList.contains('dev-desk')) {
-        const inner = d.querySelector('.dev-frame').clientWidth - BEZEL;
+        const inner = d.querySelector('.dev-frame').clientWidth; // clientWidth already excludes the bezel
         iw = Math.max(1280, Math.round(inner / s));
         sc = inner / iw;
       }
       f.style.setProperty('--iw', iw);
       f.style.setProperty('--sc', sc.toFixed(4));
-      f.style.setProperty('--ih', Math.round((H - BEZEL) / sc));
+      const fh = d.classList.contains('dev-desk') ? HD - 24 : H - BEZEL;
+      f.style.setProperty('--ih', Math.round(fh / sc));
     });
   };
   window.addEventListener('resize', fit);

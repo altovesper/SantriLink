@@ -75,6 +75,9 @@ templ DemoPage(pesantren string) {
 						<div class="dev-frame">
 							<iframe src={ d.Src } title={ d.Label + ", " + d.Who } data-frame></iframe>
 						</div>
+						if d.Kind == "desk" {
+							<div class="dev-base" aria-hidden="true"></div>
+						}
 					</figure>
 				}
 			</main>

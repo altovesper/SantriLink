@@ -55,7 +55,11 @@ body.demo { margin: 0; min-height: 100vh; background: var(--paper); color: var(-
   transition: box-shadow var(--mid) var(--ease);
 }
 .dev-phone .dev-frame { width: calc(390px * var(--s) + 20px); border-radius: 38px; }
-.dev-desk .dev-frame { width: 100%; border-radius: 18px; }
+.dev-desk { align-self: center; }
+.dev-desk .dev-frame { width: 100%; height: var(--HD, var(--H)); border-radius: 16px 16px 4px 4px; border-bottom-width: 14px; }
+/* Laptop base: a hinge strip and a deck slightly wider than the lid. */
+.dev-base { position: relative; height: 16px; margin: -8px -14px 0; border-radius: 2px 2px 14px 14px; background: linear-gradient(#3A4426, #1B2210 70%); box-shadow: 0 24px 34px -22px rgba(30,36,24,.8); }
+.dev-base::before { content: ""; position: absolute; left: 50%; top: 0; width: 16%; height: 5px; transform: translateX(-50%); border-radius: 0 0 6px 6px; background: #12170B; }
 .dev-frame iframe {
   display: block; border: 0; background: var(--paper);
   width: calc(var(--iw, 390) * 1px); height: calc(var(--ih, 844) * 1px);
@@ -80,3 +84,12 @@ body.demo { margin: 0; min-height: 100vh; background: var(--paper); color: var(-
   .dev-desk { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { .dev-frame, .demo-steps button { transition: none; } }
+.demo-links a { white-space: nowrap; }
+@media (max-width: 560px) {
+  .demo-top { gap: 10px 16px; }
+  .demo-brand { padding-right: 0; border-right: 0; font-size: 18px; }
+  .demo-links { gap: 14px; }
+  .demo-links a { font-size: 13.5px; }
+  .demo-steps small { display: none; }
+  .demo-steps button { padding: 9px 12px; }
+}
