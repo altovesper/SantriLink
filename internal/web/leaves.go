@@ -141,7 +141,7 @@ func (s *Server) leaveView(ctx context.Context, q *sqlc.Queries, r *http.Request
 	v := templates.LeaveView{
 		ID: l.ID.String(), Name: l.SantriName, NIS: l.Nis, Room: l.RoomName, Type: l.TypeName,
 		Status: st.Label(), Tone: st.Tone(),
-		Depart: ui.DayMonth(l.DepartAt) + " · " + ui.Clock(l.DepartAt), Due: ui.DayMonth(l.ReturnDueAt) + " · " + ui.Clock(l.ReturnDueAt),
+		Depart: ui.DayMonth(l.DepartAt) + ", " + ui.Clock(l.DepartAt), Due: ui.DayMonth(l.ReturnDueAt) + ", " + ui.Clock(l.ReturnDueAt),
 		Length: ui.Duration(l.DepartAt, l.ReturnDueAt), Destination: l.Destination, Pickup: l.PickupPerson, Reason: l.Reason,
 		SubmittedBy: l.SubmittedByName,
 	}

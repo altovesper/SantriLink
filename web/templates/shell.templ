@@ -8,7 +8,8 @@ type Shell struct {
 	UserName  string
 	UserRole  string
 	Pesantren string
-	Clock     string // "Sel, 22 Des 2026 · 20.15 WIB"
+	Clock     string // "Sel, 22 Des 2026, 20.15 WIB"
+	ClockStart string // demo time as Unix milliseconds, for the ticking clock
 	Waiting   int    // leave requests waiting for this user
 	Waktu     string // subuh, pagi, siang, sore, malam
 }
@@ -86,7 +87,7 @@ templ App(s Shell) {
 			<div class="sub">
 				<div class="sub-in">
 					<div class="crumbs"><span>{ s.Pesantren }</span><span aria-hidden="true">/</span><b>{ s.Crumb }</b></div>
-					<div class="demo-clock"><span class="eyebrow">Waktu demo</span> <span class="mono">{ s.Clock }</span><span class="why">{ " · dikunci agar tampilan selalu sama" }</span></div>
+					<div class="demo-clock" title="Waktu demo mulai dari Selasa malam, 22 Desember 2026, agar angka di layar selalu sama"><span class="mono" data-demo-clock={ s.ClockStart }>{ s.Clock }</span></div>
 				</div>
 			</div>
 			<main class="page" id="main">
@@ -101,7 +102,7 @@ templ Footer() {
 	<footer class="foot">
 		<div class="foot-in">
 			<img class="scripta-mark" src="/static/scripta-ink.png" alt="SCRIPTA"/>
-			<span>SantriLink, proyek SCRIPTA Team. Pesantren, santri, dan wali di sini fiktif.</span>
+			<span>SantriLink dibangun oleh SCRIPTA Team. Nama pondok, santri, dan wali di layar adalah karangan.</span>
 			<span class="right"><a href="https://scripta.web.id">scripta.web.id</a></span>
 		</div>
 	</footer>

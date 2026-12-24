@@ -19,7 +19,7 @@ templ LoginPage(pesantren string, people []Persona) {
 					</a>
 					<h1>Masuk sebagai siapa?</h1>
 					<p>Demo ini tidak memakai kata sandi. Pilih satu peran untuk melihat { pesantren } dari kursinya. Setiap peran melihat data yang berbeda, dijaga oleh Row-Level Security di Postgres.</p>
-					<p class="mono" style="font-size:12px;margin-top:auto;padding-top:32px">Proyek SCRIPTA Team · data fiktif</p>
+					<p class="mono" style="font-size:12px;margin-top:auto;padding-top:32px">Dibangun oleh SCRIPTA Team. Nama pondok dan orang di layar adalah karangan.</p>
 				</aside>
 				<main class="login-main">
 					<span class="eyebrow">{ pesantren }</span>
@@ -31,7 +31,7 @@ templ LoginPage(pesantren string, people []Persona) {
 									<span class="avatar lg">{ initials(p.Name) }</span>
 									<span>
 										<b>{ p.Name }</b>
-										<small>{ p.Role } · { p.Task }</small>
+										<small>{ p.Role }, { p.Task }</small>
 									</span>
 									<span class="surface">
 										@IconC(p.Icon, "i-sm")

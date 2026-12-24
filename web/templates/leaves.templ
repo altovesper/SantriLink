@@ -82,7 +82,7 @@ templ LeavesPage(d Leaves) {
 									<span class="avatar">{ initials(r.Name) }</span>
 									<span class="row-main">
 										<b>{ r.Name }</b>
-										<small>{ r.Type } · { r.Room } · { r.Range }</small>
+										<small>{ r.Type }, { r.Room }, { r.Range }</small>
 									</span>
 									<span class="row-end">
 										<b class={ "t-" + r.Tone }>{ r.Status }</b>
@@ -115,9 +115,9 @@ templ LeavesPage(d Leaves) {
 templ LeaveDetail(v LeaveView) {
 	<aside class="note" id="detail" aria-live="polite">
 		<div class="note-head">
-			<span class="eyebrow">{ v.Type } · NIS { v.NIS }</span>
+			<span class="eyebrow">{ v.Type }, NIS { v.NIS }</span>
 			<h2>{ v.Name }</h2>
-			<p><span class={ "status-line t-" + v.Tone }>{ v.Status }</span> · { v.StatusNote }</p>
+			<p><span class={ "status-line t-" + v.Tone }>{ v.Status }</span>. { v.StatusNote }</p>
 		</div>
 		<div class="note-body">
 			<div class="facts">
@@ -174,7 +174,7 @@ templ LeaveDetail(v LeaveView) {
 					<div class="ticket-cut"></div>
 					<div class="ticket-qr">
 						@templ.Raw(v.QR)
-						<span class="mono">Ed25519 · diverifikasi di gerbang tanpa sinyal</span>
+						<span class="mono">Ed25519, diverifikasi di gerbang tanpa sinyal</span>
 					</div>
 				</div>
 			}
@@ -191,7 +191,7 @@ templ LeaveDetail(v LeaveView) {
 							<span>
 								<b style="font-weight:600">{ e.Label }</b>
 								if e.Who != "" {
-									<span class="muted"> · { e.Who }</span>
+									<span class="muted">, { e.Who }</span>
 								}
 								if e.Note != "" {
 									<small style="display:block" class="muted">“{ e.Note }”</small>

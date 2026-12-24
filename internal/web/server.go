@@ -216,4 +216,4 @@ func (s *Server) fail(w http.ResponseWriter, r *http.Request, err error) {
 // now is the demo clock.
 func (s *Server) now() time.Time { return s.Store.Clock().In(ui.WIB) }
 
-func (s *Server) clock() string { return ui.Date(s.now()) + " · " + ui.Clock(s.now()) + " WIB" }
+func (s *Server) clock() string { return ui.Date(s.now()) + ", " + ui.Clock(s.now()) + " WIB" }

@@ -291,8 +291,10 @@ table.table { width: 100%; border-collapse: collapse; font-size: 14px; }
 
 /* ---------- Dashboard ---------- */
 
-.dash { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 24px; align-items: start; }
-.dash-left, .dash-right { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; min-width: 0; }
+.dash { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 24px; align-items: stretch; }
+.dash-left, .dash-right { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+/* The last panel in each column takes the slack, so both columns end level. */
+.dash-left > :last-child, .dash-right > :last-child { flex: 1 0 auto; }
 
 .figures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .figure { padding: 18px 20px 20px; border-right: 1px solid var(--line); }
@@ -586,6 +588,8 @@ td.today .cell:hover { background: rgba(201,150,43,.24); }
   .crumbs { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
   .crumbs > * + * { margin-left: 6px; }
   .demo-clock { display: none; }
+  /* Five tabs fit a thumb; the monthly report stays on the dashboard's shortcuts. */
+  .nav a[href="/app/laporan"] { display: none; }
   main.page { padding-top: 22px; padding-bottom: 96px; }
   .head { flex-direction: column; align-items: stretch; gap: 14px; margin-bottom: 20px; }
   .head .actions { margin-left: 0; flex-wrap: wrap; }

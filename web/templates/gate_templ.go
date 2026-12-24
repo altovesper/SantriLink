@@ -61,7 +61,7 @@ func GatePage(d Gate) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, " · kunci tanda tangan belum dimuat</p><section class=\"g-scan\"><div class=\"g-view\" id=\"g-view\"><video id=\"g-video\" playsinline muted></video><div class=\"g-frame\" aria-hidden=\"true\"></div><div class=\"g-idle\" id=\"g-idle\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, ": kunci tanda tangan belum dimuat</p><section class=\"g-scan\"><div class=\"g-view\" id=\"g-view\"><video id=\"g-video\" playsinline muted></video><div class=\"g-frame\" aria-hidden=\"true\"></div><div class=\"g-idle\" id=\"g-idle\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

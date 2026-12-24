@@ -30,3 +30,24 @@ document.addEventListener('htmx:afterSwap', (e) => {
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   note.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
 });
+
+// The demo clock starts at the locked demo time and then runs, so the
+// header feels alive while the figures stay the same. It stops an hour on,
+// before the evening the data describes is over.
+(() => {
+  const el = document.querySelector('[data-demo-clock]');
+  if (!el) return;
+  const start = Number(el.dataset.demoClock);
+  const opened = Date.now();
+  const days = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+  const two = (n) => String(n).padStart(2, '0');
+  const tick = () => {
+    // Shift to WIB (UTC+7) and read the parts in UTC.
+    const t = new Date(start + Math.min(Date.now() - opened, 3600e3) + 7 * 3600e3);
+    el.textContent = `${days[t.getUTCDay()]}, ${t.getUTCDate()} ${months[t.getUTCMonth()]} ${t.getUTCFullYear()}, ` +
+      `${two(t.getUTCHours())}.${two(t.getUTCMinutes())}.${two(t.getUTCSeconds())} WIB`;
+  };
+  tick();
+  setInterval(tick, 1000);
+})();
