@@ -82,6 +82,7 @@ templ LandingPage(d Landing) {
 						<span class="brand-name">SantriLink</span>
 					</a>
 					<nav aria-label="Bagian halaman">
+						<a href="#masalah">Masalah</a>
 						<a href="#fitur">Fitur</a>
 						<a href="#coba">Coba piket</a>
 						<a href="#cara-kerja">Cara kerja</a>
@@ -91,8 +92,16 @@ templ LandingPage(d Landing) {
 			</header>
 			<main>
 				@DayHero(d)
+				@Problem()
 				@Ledger(d)
 				@Features()
+				<section class="l-sec l-try" id="coba" aria-labelledby="coba-judul">
+					<div class="l-in">
+						<h2 id="coba-judul">Satu kamar, tujuh malam. Tandai siapa yang izin.</h2>
+						<p class="l-lead">Mesin yang sama dengan aplikasinya berjalan di server setiap kali Anda mengubah pilihan. Di Darul Khatam, mesin ini sudah mengatur { itoa(d.Nights) } malam piket untuk { itoa(d.Santri) } santri di { itoa(d.Rooms) } kamar selama 60 hari, dengan selisih terbesar { itoa(d.Spread) } piket di dalam satu kamar.</p>
+						@SimPanel(d.Sim)
+					</div>
+				</section>
 				<section class="l-sec l-surfaces" aria-labelledby="permukaan-judul">
 					<div class="l-in">
 						<h2 id="permukaan-judul">Web untuk yang di meja, ponsel untuk yang bergerak.</h2>
@@ -112,13 +121,6 @@ templ LandingPage(d Landing) {
 							<figure class="l-phone"><img src="/static/shots/wali.jpg" width="390" height="844" loading="lazy" alt="PWA wali: Ahmad Fauzi di pondok, izin pulang disetujui, surat izin QR."/><figcaption>Beranda wali di ponsel Ibu Aminah</figcaption></figure>
 							<figure class="l-phone"><img src="/static/shots/gerbang.jpg" width="390" height="844" loading="lazy" alt="PWA gerbang bertema gelap dengan pemindai dan daftar surat izin aktif."/><figcaption>Pemindai di pos jaga Kang Ujang</figcaption></figure>
 						</div>
-					</div>
-				</section>
-				<section class="l-sec l-try" id="coba" aria-labelledby="coba-judul">
-					<div class="l-in">
-						<h2 id="coba-judul">Satu kamar, tujuh malam. Tandai siapa yang izin.</h2>
-						<p class="l-lead">Mesin yang sama dengan aplikasinya berjalan di server setiap kali Anda mengubah pilihan. Di Darul Khatam, mesin ini sudah mengatur { itoa(d.Nights) } malam piket untuk { itoa(d.Santri) } santri di { itoa(d.Rooms) } kamar selama 60 hari, dengan selisih terbesar { itoa(d.Spread) } piket di dalam satu kamar.</p>
-						@SimPanel(d.Sim)
 					</div>
 				</section>
 				<section class="l-sec l-techsec" id="cara-kerja" aria-labelledby="cara-judul">
@@ -545,4 +547,59 @@ templ SimPanel(s Sim) {
 		</div>
 		<noscript><button class="btn" type="submit">Susun ulang</button></noscript>
 	</form>
+}
+
+// One star for every hundred pondok, grouped by province, from Kemenag's
+// count of 4 October 2025.
+type starGroup struct {
+	Name  string
+	Count string
+	Stars int
+}
+
+var pondokGroups = []starGroup{
+	{"Jawa Barat", "12.977", 130},
+	{"Jawa Timur", "7.347", 73},
+	{"Banten", "6.776", 68},
+	{"Jawa Tengah", "5.347", 53},
+	{"34 provinsi lain", "9.944", 99},
+}
+
+func starRange(n int) []int {
+	s := make([]int, n)
+	for i := range s {
+		s[i] = i
+	}
+	return s
+}
+
+templ Problem() {
+	<section class="l-sec l-problem" id="masalah" aria-labelledby="masalah-judul">
+		<div class="l-in">
+			<h2 id="masalah-judul">Setiap malam, puluhan ribu pondok menyusun piket dan menunggu kabar izin.</h2>
+			<div class="pb-grid">
+				<figure class="pb-stars">
+					<svg width="0" height="0" aria-hidden="true" focusable="false"><symbol id="pb-star" viewBox="10 10 60 60"><path d="M40.0 10.0 L48.8 18.8 L61.2 18.8 L61.2 31.2 L70.0 40.0 L61.2 48.8 L61.2 61.2 L48.8 61.2 L40.0 70.0 L31.2 61.2 L18.8 61.2 L18.8 48.8 L10.0 40.0 L18.8 31.2 L18.8 18.8 L31.2 18.8Z"></path></symbol></svg>
+					<ul>
+						for _, g := range pondokGroups {
+							<li>
+								<span class="pb-name"><b>{ g.Count }</b>{ g.Name }</span>
+								<span class="pb-row" role="img" aria-label={ g.Count + " pondok di " + g.Name }>
+									for range starRange(g.Stars) {
+										<svg viewBox="0 0 10 10" aria-hidden="true"><use href="#pb-star"></use></svg>
+									}
+								</span>
+							</li>
+						}
+					</ul>
+					<figcaption>Satu bintang untuk 100 pondok. 42.391 pondok pesantren tercatat Kementerian Agama per 4 Okt 2025, dikutip <a href="https://data.goodstats.id/statistic/10-provinsi-dengan-pondok-pesantren-terbanyak-2025-LlZsK" target="_blank" rel="noopener noreferrer">GoodStats, 7 Okt 2025</a> dari <a href="https://emis.kemenag.go.id/pontren/statistik/pontren" target="_blank" rel="noopener noreferrer">EMIS Kemenag</a>.</figcaption>
+				</figure>
+				<div class="pb-text">
+					<p class="pb-big">Izin keluar masih banyak diurus lewat kertas dan telepon.</p>
+					<p>Riset di pondok menemukan wali sering datang meminta izin di luar jadwal, dan petugas keamanan kesulitan memantau siapa yang sedang keluar.</p>
+					<p class="pb-src"><a href="https://sipora.polije.ac.id/43197/2/bab%201.pdf" target="_blank" rel="noopener noreferrer">Polije</a>, <a href="https://repository.unuja.ac.id/239/2/skripsi-17010087-bab2.pdf" target="_blank" rel="noopener noreferrer">UNUJA</a>. Keduanya studi satu pondok, bukan survei nasional. Untuk piket malam kami belum menemukan data sama sekali; yang kami tahu, jadwalnya masih disusun tangan.</p>
+				</div>
+			</div>
+		</div>
+	</section>
 }

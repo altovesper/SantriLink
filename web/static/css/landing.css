@@ -487,3 +487,21 @@ body.l { background: var(--paper); }
   content: ""; display: block; width: 22px; height: 22px; margin-top: 18px;
   background: url("../brand-mark.svg") center / contain no-repeat;
 }
+
+/* The problem: one gold serambi star per hundred pondok, rows by province. */
+.l-problem { background: var(--paper); }
+.pb-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: clamp(32px, 4vw, 72px); align-items: start; }
+.pb-stars { margin: 0; }
+.pb-stars ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.pb-stars li { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px; align-items: start; padding-top: 14px; border-top: 1px solid var(--line); }
+.pb-name { display: flex; flex-direction: column; font-size: 14px; color: var(--muted); }
+.pb-name b { font: 600 24px/1.1 var(--display); color: var(--olive-deep); font-variant-numeric: tabular-nums; }
+.pb-row { display: flex; flex-wrap: wrap; gap: 4px; }
+.pb-row svg { width: 14px; height: 14px; fill: var(--gold); }
+.pb-stars figcaption { margin-top: 20px; font-size: 13.5px; line-height: 1.55; color: var(--muted); max-width: 70ch; }
+.pb-stars a, .pb-src a { color: var(--olive-deep); text-underline-offset: 2px; }
+.pb-text { border-top: 2px solid var(--olive-deep); padding-top: 20px; }
+.pb-big { font: 600 clamp(24px, 2.2vw, 34px)/1.2 var(--display); color: var(--olive-deep); margin: 0 0 14px; }
+.pb-text p { margin: 0 0 12px; color: #3C4434; }
+.pb-src { font-size: 13.5px; color: var(--muted) !important; }
+@media (max-width: 900px) { .pb-grid { grid-template-columns: 1fr; } .pb-stars li { grid-template-columns: 1fr; gap: 8px; } }
