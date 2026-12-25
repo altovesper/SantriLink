@@ -33,6 +33,7 @@ templ DemoPage(pesantren string) {
 			<script src={ asset("js/demo.js") } defer></script>
 		</head>
 		<body class="demo">
+			@PageLoader()
 			<header class="demo-top">
 				<a class="demo-brand" href="/">
 					<img class="brand-mark" src="/static/brand-mark.svg" alt=""/>

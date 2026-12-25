@@ -30,6 +30,24 @@ templ Head(title string) {
 	</script>
 	<link rel="stylesheet" href={ asset("css/tokens.css") }/>
 	<link rel="stylesheet" href={ asset("css/app.css") }/>
+	<script>try{if(sessionStorage.getItem("pl-nav")){sessionStorage.removeItem("pl-nav");document.documentElement.classList.add("pl-on")}}catch(e){}</script>
+	<script src={ asset("js/loader.js") } defer></script>
+}
+
+// PageLoader covers the page while the next one loads: the serambi star is
+// drawn line by line, the way the lattice is laid on every page.
+templ PageLoader() {
+	<div class="pl" id="pl" role="status" aria-live="polite">
+		<svg width="88" height="88" viewBox="0 0 80 80" aria-hidden="true" focusable="false">
+			<g class="pl-ring">
+				<circle cx="40" cy="3.5" r="1.8"/><circle cx="65.8" cy="14.2" r="1.8"/><circle cx="76.5" cy="40" r="1.8"/><circle cx="65.8" cy="65.8" r="1.8"/>
+				<circle cx="40" cy="76.5" r="1.8"/><circle cx="14.2" cy="65.8" r="1.8"/><circle cx="3.5" cy="40" r="1.8"/><circle cx="14.2" cy="14.2" r="1.8"/>
+			</g>
+			<path class="pl-star" pathLength="100" d="M40.0 10.0 L48.8 18.8 L61.2 18.8 L61.2 31.2 L70.0 40.0 L61.2 48.8 L61.2 61.2 L48.8 61.2 L40.0 70.0 L31.2 61.2 L18.8 61.2 L18.8 48.8 L10.0 40.0 L18.8 31.2 L18.8 18.8 L31.2 18.8Z"/>
+			<path class="pl-core" d="M40.0 29.0 L43.2 32.2 L47.8 32.2 L47.8 36.8 L51.0 40.0 L47.8 43.2 L47.8 47.8 L43.2 47.8 L40.0 51.0 L36.8 47.8 L32.2 47.8 L32.2 43.2 L29.0 40.0 L32.2 36.8 L32.2 32.2 L36.8 32.2Z"/>
+		</svg>
+		<span>Membuka buku pondok</span>
+	</div>
 }
 
 templ navLink(s Shell, key, href, icon, label, short string) {
@@ -57,6 +75,7 @@ templ App(s Shell) {
 			<script src={ asset("js/app.js") } defer></script>
 		</head>
 		<body hx-boost="true" class={ "app", "waktu-" + s.Waktu }>
+			@PageLoader()
 			<header class="top">
 				<div class="top-in">
 					<a class="brand" href="/app">

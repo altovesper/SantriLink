@@ -25,6 +25,7 @@ templ PhoneApp(p Phone) {
 			<script src={ asset("js/app.js") } defer></script>
 		</head>
 		<body class={ "m", "waktu-" + p.Waktu, templ.KV("m-dark", p.Dark), templ.KV("has-serambi", p.Serambi) }>
+			@PageLoader()
 			@phoneStage(p.Kind)
 			<div class="m-app">
 				<header class="m-top">

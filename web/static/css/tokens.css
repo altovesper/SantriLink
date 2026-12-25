@@ -41,3 +41,18 @@
   --fast: 140ms;
   --mid: 220ms;
 }
+
+/* Page loader: the serambi star drawn stroke by stroke while the next page
+   loads. Shared by the web app and both PWAs. */
+.pl { position: fixed; inset: 0; z-index: 1000; display: grid; place-content: center; justify-items: center; gap: 18px; background: var(--pl-bg); color: var(--pl-ink); font-size: 0.9375rem; line-height: 1.4; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .22s ease, visibility 0s linear .22s; }
+.pl.is-on, .pl-on .pl { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .18s ease; }
+.pl.is-on { transition-delay: .08s; }
+.pl svg { display: block; overflow: visible; }
+@media (prefers-reduced-motion: reduce) { .pl, .pl * { animation: none !important; transition: none !important; } }
+.pl { --pl-bg: var(--olive-deep); --pl-ink: var(--paper); font-family: var(--body); }
+.pl-star { fill: none; stroke: var(--gold); stroke-width: 2.4; stroke-linejoin: round; stroke-dasharray: 100; animation: pl-draw 1.8s var(--ease) infinite; }
+.pl-core { fill: #6B5A2A; animation: pl-core 1.8s ease-in-out infinite; }
+.pl-ring { fill: var(--gold); transform-origin: 40px 40px; animation: pl-turn 7s linear infinite; }
+@keyframes pl-draw { 0% { stroke-dashoffset: 100; } 55%, 80% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -100; } }
+@keyframes pl-core { 0%, 30%, 100% { fill: #6B5A2A; } 60%, 80% { fill: var(--gold); } }
+@keyframes pl-turn { to { transform: rotate(360deg); } }
