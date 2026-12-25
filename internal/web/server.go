@@ -93,6 +93,8 @@ func (s *Server) Routes() http.Handler {
 	mux.Handle("POST /gerbang/pindai", gate(s.gateScan))
 	mux.HandleFunc("GET /gerbang/manifest.webmanifest", s.manifest("gerbang"))
 	mux.HandleFunc("GET /sw.js", s.serviceWorker)
+	mux.HandleFunc("GET /robots.txt", s.robots)
+	mux.HandleFunc("GET /sitemap.xml", s.sitemap)
 
 	return s.recover(mux)
 }
